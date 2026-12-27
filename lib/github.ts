@@ -8,7 +8,7 @@ export async function verifyRepository(input: string) {
   const unavailable = { error: "GitHub verification failed. Check your connection or try again later." }
   try {
     const response = await fetch(`https://api.github.com/repos/${match[1]}/${repo}`, {
-      headers: { Accept: "application/vnd.github+json", "User-Agent": "AI-Task-Manager" },
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "SpecTiller" },
       signal: AbortSignal.timeout(10000),
       cache: "no-store",
     })

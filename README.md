@@ -1,6 +1,10 @@
-# AI Task Manager
+# SpecTiller
 
-AI Task Manager links software tasks to GitHub repositories. The current release is a single-user local demo for creating projects and tracking tasks. The goal is to take a task from an initial request to a tested pull request that a human can review.
+**From spec to pull request.**
+
+SpecTiller is building AI-powered software development automation. The product vision is to understand a codebase, refine requirements, plan implementation, write code, run tests and deliver pull requests ready for human review.
+
+The current release is a single-user local demo for creating projects, verifying public GitHub repositories and tracking project-specific tasks in SQLite. The roadmap covers the full journey from task intake to human-reviewed delivery.
 
 ## Run locally
 

@@ -1,15 +1,15 @@
 # Product backlog
 
-These are local issue drafts. IDs are stable references for dependencies and future GitHub issues. All items are planned. Start with [ATM-01](#atm-01-index-a-public-repository-at-a-fixed-commit). Each issue is ready for review when its acceptance checks pass.
+These issues are tracked in [GitHub Issues](https://github.com/reydi-dev/spectiller/issues) and grouped into [six milestones](https://github.com/reydi-dev/spectiller/milestones). ATM IDs are stable references. All items are planned. Start with [ATM-01](https://github.com/reydi-dev/spectiller/issues/1). Each issue is ready for review when its acceptance checks pass.
 
 | Milestone | Outcome | Issues |
 | --- | --- | --- |
-| Repository context | A task points to specific code and tests. | [ATM-01](#atm-01-index-a-public-repository-at-a-fixed-commit), [ATM-02](#atm-02-find-relevant-code-and-tests-for-a-task) |
-| Task review | The author approves a feasible task. | [ATM-03](#atm-03-connect-an-ai-provider-per-project), [ATM-04](#atm-04-assess-feasibility-and-ask-targeted-questions), [ATM-05](#atm-05-turn-answers-into-acceptance-criteria) |
-| Team access | Team members have scoped access. | [ATM-06](#atm-06-sign-in-and-manage-project-membership), [ATM-07](#atm-07-authorize-github-access-for-selected-repositories) |
-| Run approval | A contributor approves a bounded run. | [ATM-08](#atm-08-estimate-tokens-and-cost-before-execution), [ATM-09](#atm-09-approve-and-track-a-task-run) |
-| Execution | A patch has reproducible checks. | [ATM-10](#atm-10-implement-changes-in-an-isolated-workspace), [ATM-11](#atm-11-verify-the-patch-against-acceptance-criteria) |
-| Human review | A human reviews the PR and the team measures effort. | [ATM-12](#atm-12-open-a-draft-pull-request-for-a-reviewer), [ATM-13](#atm-13-sync-review-outcomes-and-measure-team-effort) |
+| Repository context | A task points to specific code and tests. | [ATM-01](https://github.com/reydi-dev/spectiller/issues/1), [ATM-02](https://github.com/reydi-dev/spectiller/issues/2) |
+| Task review | The author approves a feasible task. | [ATM-03](https://github.com/reydi-dev/spectiller/issues/3), [ATM-04](https://github.com/reydi-dev/spectiller/issues/4), [ATM-05](https://github.com/reydi-dev/spectiller/issues/5) |
+| Team access | Team members have scoped access. | [ATM-06](https://github.com/reydi-dev/spectiller/issues/6), [ATM-07](https://github.com/reydi-dev/spectiller/issues/7) |
+| Run approval | A contributor approves a bounded run. | [ATM-08](https://github.com/reydi-dev/spectiller/issues/8), [ATM-09](https://github.com/reydi-dev/spectiller/issues/9) |
+| Execution | A patch has reproducible checks. | [ATM-10](https://github.com/reydi-dev/spectiller/issues/10), [ATM-11](https://github.com/reydi-dev/spectiller/issues/11) |
+| Human review | A human reviews the PR and the team measures effort. | [ATM-12](https://github.com/reydi-dev/spectiller/issues/12), [ATM-13](https://github.com/reydi-dev/spectiller/issues/13) |
 
 ## ATM-01 Index a public repository at a fixed commit
 
@@ -29,7 +29,7 @@ Resolve the default branch to a commit and collect the tree, documentation and s
 
 **Milestone** · Repository context
 
-**Depends on** · [ATM-01](#atm-01-index-a-public-repository-at-a-fixed-commit)
+**Depends on** · [ATM-01](https://github.com/reydi-dev/spectiller/issues/1)
 
 Start with a focused search and allow a deeper scan when evidence is weak.
 
@@ -58,7 +58,7 @@ Support OpenAI and Anthropic through a common server interface. Let users choose
 
 **Milestone** · Task review
 
-**Depends on** · [ATM-02](#atm-02-find-relevant-code-and-tests-for-a-task), [ATM-03](#atm-03-connect-an-ai-provider-per-project)
+**Depends on** · [ATM-02](https://github.com/reydi-dev/spectiller/issues/2), [ATM-03](https://github.com/reydi-dev/spectiller/issues/3)
 
 Add a Review task action that uses repository evidence to identify blockers and decisions that affect implementation.
 
@@ -73,7 +73,7 @@ Add a Review task action that uses repository evidence to identify blockers and 
 
 **Milestone** · Task review
 
-**Depends on** · [ATM-04](#atm-04-assess-feasibility-and-ask-targeted-questions)
+**Depends on** · [ATM-04](https://github.com/reydi-dev/spectiller/issues/4)
 
 Save answers with the task and let the author edit and approve the proposed criteria.
 
@@ -102,7 +102,7 @@ Add a workspace with project owners, contributors and reviewers. Preserve existi
 
 **Milestone** · Team access
 
-**Depends on** · [ATM-06](#atm-06-sign-in-and-manage-project-membership)
+**Depends on** · [ATM-06](https://github.com/reydi-dev/spectiller/issues/6)
 
 Connect a GitHub App installation to a project and separate read access from permission to publish changes.
 
@@ -117,7 +117,7 @@ Connect a GitHub App installation to a project and separate read access from per
 
 **Milestone** · Run approval
 
-**Depends on** · [ATM-05](#atm-05-turn-answers-into-acceptance-criteria)
+**Depends on** · [ATM-05](https://github.com/reydi-dev/spectiller/issues/5)
 
 Use the approved revision, selected model and test plan to estimate input and output tokens and a cost range.
 
@@ -131,7 +131,7 @@ Use the approved revision, selected model and test plan to estimate input and ou
 
 **Milestone** · Run approval
 
-**Depends on** · [ATM-06](#atm-06-sign-in-and-manage-project-membership), [ATM-08](#atm-08-estimate-tokens-and-cost-before-execution)
+**Depends on** · [ATM-06](https://github.com/reydi-dev/spectiller/issues/6), [ATM-08](https://github.com/reydi-dev/spectiller/issues/8)
 
 Require a contributor to start a specific approved revision with a budget. Persist progress and cancellation requests.
 
@@ -145,7 +145,7 @@ Require a contributor to start a specific approved revision with a budget. Persi
 
 **Milestone** · Execution
 
-**Depends on** · [ATM-09](#atm-09-approve-and-track-a-task-run)
+**Depends on** · [ATM-09](https://github.com/reydi-dev/spectiller/issues/9)
 
 Check out the approved commit in a disposable workspace. Run the coding agent with scoped access and collect the diff.
 
@@ -159,7 +159,7 @@ Check out the approved commit in a disposable workspace. Run the coding agent wi
 
 **Milestone** · Execution
 
-**Depends on** · [ATM-10](#atm-10-implement-changes-in-an-isolated-workspace)
+**Depends on** · [ATM-10](https://github.com/reydi-dev/spectiller/issues/10)
 
 Run the project's configured checks with time limits and report results alongside the diff.
 
@@ -173,7 +173,7 @@ Run the project's configured checks with time limits and report results alongsid
 
 **Milestone** · Human review
 
-**Depends on** · [ATM-07](#atm-07-authorize-github-access-for-selected-repositories), [ATM-11](#atm-11-verify-the-patch-against-acceptance-criteria)
+**Depends on** · [ATM-07](https://github.com/reydi-dev/spectiller/issues/7), [ATM-11](https://github.com/reydi-dev/spectiller/issues/11)
 
 Push a dedicated branch and open a draft PR with the task, diff summary, test results and cost.
 
@@ -187,7 +187,7 @@ Push a dedicated branch and open a draft PR with the task, diff summary, test re
 
 **Milestone** · Human review
 
-**Depends on** · [ATM-12](#atm-12-open-a-draft-pull-request-for-a-reviewer)
+**Depends on** · [ATM-12](https://github.com/reydi-dev/spectiller/issues/12)
 
 Track review, rework and merge events. Compare a pilot of small tasks with the team's existing AI-assisted workflow.
 
