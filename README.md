@@ -44,14 +44,27 @@ Run `npm run typecheck` for TypeScript checks and `npm run build` for a producti
 
 ## Roadmap
 
-The [issue backlog](docs/issues.md) defines dependencies and acceptance checks for each milestone. The next step is to index a repository at a specific commit and find the code and tests relevant to a task.
+The first target is one small task completed from the browser through a draft pull request in an owned test repository. Use one local user and one AI provider to prove the complete execution path.
 
-1. **Review the task.** Use focused or deep repository analysis to check feasibility. Ask questions that change implementation decisions and turn the answers into acceptance criteria.
-2. **Support teams.** Add sign-in, project membership, scoped GitHub access and a choice of AI provider.
-3. **Approve a run.** Estimate token usage and cost. Let the user set a budget and explicitly start an approved task.
-4. **Implement and verify.** Make changes in an isolated checkout, run checks and report results against the criteria.
-5. **Hand off for review.** Open a draft pull request with the evidence. A human decides whether to request changes or merge.
+Start with [ATM-14](https://github.com/reydi-dev/spectiller/issues/14) to choose a reproducible bug, a fixed base commit, a failing regression check and a required project check command. The first milestone is complete when the agent fixes that bug, required checks pass and the browser links to its draft PR.
 
-These capabilities are planned. The demo only reads public repository metadata. It has no authentication, AI execution or GitHub write access.
+| Milestone | Deliverable |
+| --- | --- |
+| 01 · First task to pull request | Fixed-commit checkout, one provider, bounded coding-agent execution, required checks and a draft PR |
+| 02 · Codebase understanding and planning | Focused or deep analysis, targeted questions, versioned acceptance criteria and an approved implementation plan |
+| 03 · Controlled and recoverable execution | Estimates, actual usage, configurable budgets, persistent jobs, cancellation and restart recovery |
+| 04 · Correction and review loop | Bounded test repair, reviewer-requested corrections on the same PR and handling of base-branch changes |
+| 05 · Team pilot readiness | Sign-in, project membership, selected private repositories and a second provider |
+| 06 · Company pilot and product evaluation | A measured trial with the founder's software team using representative tasks |
 
-The pilot will compare human time from task intake to merge against the team's existing AI-assisted workflow. It will also track major revisions, reopened tasks and actual cost.
+The [backlog](docs/issues.md) records acceptance checks and dependencies. Basic execution limits and cancellation are part of the first milestone. Later milestones extend reliability, scope and team access.
+
+## Company pilot
+
+The founder participates in a software team that can provide a potential commercial pilot setting. Before using company code, agree with the team on permitted repositories, AI providers and participants.
+
+Record the current workflow's human effort and AI usage before the pilot. Compare total human time from intake to merge, PR acceptance, major revisions, reopened tasks, failures and total AI cost. Include unsuccessful runs. Agree on sample selection and success thresholds before measuring results, then use the findings to decide how to expand the product.
+
+## Current release
+
+The local demo supports projects, public repository verification and project-specific tasks. AI execution, pull request publication, correction runs and team access are planned in the roadmap above.
