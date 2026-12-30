@@ -8,7 +8,7 @@ The current release is a single-user local demo for creating projects, verifying
 
 ## Run locally
 
-Use Node.js 24 with npm. GitHub verification needs internet access and uses the public API without a token. Anonymous requests are subject to rate limits.
+Use Node.js 24 with npm and Git on your PATH. GitHub verification needs internet access and uses the public API without a token. Anonymous requests are subject to rate limits.
 
 From the repository root, run:
 
@@ -28,6 +28,7 @@ The app creates `data/tasks.sqlite` on first use. Keep the data directory to ret
 3. Repeat with `https://github.com/react/react` and a different task. Open each project to check that only its own task appears.
 4. Restart the server and reopen both projects. The tasks and branches should still be there.
 5. Try an invalid URL. The form should explain the error and leave the project list unchanged.
+6. Open a project and select **Prepare workspace**. Leave the SHA blank for the current default branch tip or enter a full commit SHA for a specific revision. Each successful request creates a separate checkout in `data/workspaces/<id>` and records its repository, branch and base commit in SQLite. The page links to the commit.
 
 ## Development
 

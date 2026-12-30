@@ -1,6 +1,6 @@
 # Product backlog
 
-The [GitHub issues](https://github.com/reydi-dev/spectiller/issues) and [milestones](https://github.com/reydi-dev/spectiller/milestones) track this roadmap. Existing ATM IDs remain stable. Follow milestone order and the dependencies within each milestone. Start with [ATM-14](https://github.com/reydi-dev/spectiller/issues/14). All items are planned.
+The [GitHub issues](https://github.com/reydi-dev/spectiller/issues) and [milestones](https://github.com/reydi-dev/spectiller/milestones) track this roadmap. Existing ATM IDs remain stable. Follow milestone order and the dependencies within each milestone. The first demo uses [ATM-14](https://github.com/reydi-dev/spectiller/issues/14). Checked acceptance criteria mark completed work.
 
 | Milestone | Exit outcome | Issues |
 | --- | --- | --- |
@@ -38,9 +38,9 @@ Resolve the public repository default branch and prepare a per-run checkout at a
 
 **Acceptance checks**
 
-- [ ] Record repository URL, branch and immutable base commit.
-- [ ] A checkout failure reports a clear error without changing an existing workspace.
-- [ ] Two runs use separate directories and cannot overwrite each other.
+- [x] Record repository URL, branch and immutable base commit.
+- [x] A checkout failure reports a clear error without changing an existing workspace.
+- [x] Two runs use separate directories and cannot overwrite each other.
 
 ## ATM-03 Connect one AI provider for the first execution
 

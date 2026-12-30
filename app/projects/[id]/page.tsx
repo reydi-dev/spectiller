@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { db, Project, Task } from "@/lib/db"
+import { db, Project, Task, Checkout } from "@/lib/db"
+import CheckoutForm from "../../checkout-form"
 import CreateForm from "../../create-form"
 
 export const dynamic = "force-dynamic"
@@ -11,6 +12,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const project = db.prepare("SELECT * FROM projects WHERE id = ?").get(id) as Project | undefined
   if (!project) notFound()
   const tasks = db.prepare("SELECT * FROM tasks WHERE project_id = ? ORDER BY id DESC").all(id) as Task[]
+  const checkouts = db.prepare("SELECT * FROM checkouts WHERE project_id = ? ORDER BY rowid DESC")
+    .all(id) as Checkout[]
   return <>
     <Link href="/">← All projects</Link>
     <h1>{project.name}</h1>
@@ -24,7 +27,18 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </article>)}
         {!tasks.length && <p>No tasks yet.</p>}
       </section>
-      <CreateForm projectId={id} />
+      <div>
+        <CreateForm projectId={id} />
+        <CheckoutForm projectId={id} />
+      </div>
     </div>
+    {checkouts.length > 0 && <section>
+      <h2>Workspaces</h2>
+      {checkouts.map(checkout => <article className="card" key={checkout.id}>
+        <strong>{checkout.branch}</strong>
+        <p><a href={`${checkout.repository}/commit/${checkout.base_commit}`}>{checkout.base_commit}</a></p>
+        <small>Workspace {checkout.id}</small>
+      </article>)}
+    </section>}
   </>
 }

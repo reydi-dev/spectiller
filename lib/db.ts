@@ -18,6 +18,13 @@ function openDatabase() {
       description TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS tasks_project ON tasks(project_id);
+    CREATE TABLE IF NOT EXISTS checkouts (
+      id TEXT PRIMARY KEY,
+      project_id INTEGER NOT NULL REFERENCES projects(id),
+      repository TEXT NOT NULL,
+      branch TEXT NOT NULL,
+      base_commit TEXT NOT NULL
+    );
   `)
   return db
 }
@@ -27,3 +34,4 @@ export const db = local.taskDatabase ??= openDatabase()
 
 export type Project = { id: number; name: string; repository: string; branch: string }
 export type Task = { id: number; title: string; description: string }
+export type Checkout = { id: string; repository: string; branch: string; base_commit: string }
