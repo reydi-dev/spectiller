@@ -24,9 +24,9 @@ Choose one reproducible small bug in an owned test repository and document the e
 - [x] Record the base commit, reproduction steps, expected behavior and required check command.
 - [x] Demonstrate the bug with a failing regression check on the base commit.
 - [x] Document the final browser walkthrough and expected evidence for creating the task, starting a run and opening its draft PR with the regression check passing.
-- [ ] Record current manual effort and AI usage for a baseline comparison.
+- [x] Record current manual effort and AI usage for a baseline comparison.
 
-**Selected scenario** · [Clear stale project form errors](https://github.com/reydi-dev/spectiller/blob/main/docs/first-frontend-task.md) at `335a3c6`. Chrome reproduced the stale alert. The same check and TypeScript passed after a temporary React edit. The scripted edit and browser rerun took 4.51 seconds. Human effort and token counts still need measurement.
+**Selected scenario** · [Clear stale project form errors](https://github.com/reydi-dev/spectiller/blob/main/docs/first-frontend-task.md) at `335a3c6`. Chrome reproduced the stale alert. The expanded check rejected a form-wide reset and passed with a field-specific reset. The assisted trial recorded one Codex session, two human decisions on behavior and zero manual code edits. The scripted edit, browser check and typecheck took 8.20 seconds. Human minutes and token totals were unavailable. See the scenario for measurement limits.
 
 ## ATM-01 Check out a test repository at a fixed commit
 
