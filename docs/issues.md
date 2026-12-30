@@ -8,7 +8,7 @@ The [GitHub issues](https://github.com/reydi-dev/spectiller/issues) and [milesto
 | 02 · Codebase understanding and planning | Use code evidence, targeted questions and approved acceptance criteria to produce a reviewable implementation plan. | [ATM-02](https://github.com/reydi-dev/spectiller/issues/2), [ATM-04](https://github.com/reydi-dev/spectiller/issues/4), [ATM-05](https://github.com/reydi-dev/spectiller/issues/5), [ATM-15](https://github.com/reydi-dev/spectiller/issues/15) |
 | 03 · Controlled and recoverable execution | Show estimates and actual usage, enforce run limits and recover or cancel long-running work reliably. | [ATM-08](https://github.com/reydi-dev/spectiller/issues/8), [ATM-09](https://github.com/reydi-dev/spectiller/issues/9), [ATM-16](https://github.com/reydi-dev/spectiller/issues/16) |
 | 04 · Correction and review loop | Repair failed checks, act on reviewer feedback and handle a moving base branch on the same pull request. | [ATM-17](https://github.com/reydi-dev/spectiller/issues/17), [ATM-18](https://github.com/reydi-dev/spectiller/issues/18), [ATM-19](https://github.com/reydi-dev/spectiller/issues/19) |
-| 05 · Team pilot readiness | Support project membership, selected private repositories and a second AI provider for a company-team pilot. | [ATM-06](https://github.com/reydi-dev/spectiller/issues/6), [ATM-07](https://github.com/reydi-dev/spectiller/issues/7), [ATM-20](https://github.com/reydi-dev/spectiller/issues/20) |
+| 05 · Team pilot readiness | Support project membership, selected private repositories and a second AI provider for a company-team pilot. An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results. | [ATM-06](https://github.com/reydi-dev/spectiller/issues/6), [ATM-07](https://github.com/reydi-dev/spectiller/issues/7), [ATM-20](https://github.com/reydi-dev/spectiller/issues/20) |
 | 06 · Company pilot and product evaluation | Evaluate a representative task sample with the founder’s team, recording human effort, quality, rework and cost against its current workflow. | [ATM-13](https://github.com/reydi-dev/spectiller/issues/13) |
 
 ## ATM-14 Define the first task-to-PR acceptance scenario
@@ -21,10 +21,12 @@ Choose one reproducible small bug in an owned test repository and document the e
 
 **Acceptance checks**
 
-- [ ] Record the base commit, reproduction steps, expected behavior and required check command.
-- [ ] Demonstrate the bug with a failing regression check on the base commit.
-- [ ] Document the final browser walkthrough and expected evidence for creating the task, starting a run and opening its draft PR with the regression check passing.
+- [x] Record the base commit, reproduction steps, expected behavior and required check command.
+- [x] Demonstrate the bug with a failing regression check on the base commit.
+- [x] Document the final browser walkthrough and expected evidence for creating the task, starting a run and opening its draft PR with the regression check passing.
 - [ ] Record current manual effort and AI usage for a baseline comparison.
+
+**Selected scenario** · [Clear stale project form errors](https://github.com/reydi-dev/spectiller/blob/main/docs/first-frontend-task.md) at `335a3c6`. Chrome reproduced the stale alert. The same check and TypeScript passed after a temporary React edit. The scripted edit and browser rerun took 4.51 seconds. Human effort and token counts still need measurement.
 
 ## ATM-01 Check out a test repository at a fixed commit
 
@@ -281,6 +283,7 @@ Connect a GitHub App installation with scoped repository access for the company 
 - [ ] Permissions distinguish read access from publishing changes.
 - [ ] Private code and credentials never enter public project artifacts or logs.
 - [ ] The original public-repository demo still works.
+- [ ] An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results.
 
 ## ATM-20 Support a second AI provider
 

@@ -46,7 +46,7 @@ Run `npm run typecheck` for TypeScript checks and `npm run build` for a producti
 
 The first target is one small task completed from the browser through a draft pull request in an owned test repository. Use one local user and one AI provider to prove the complete execution path.
 
-Start with [ATM-14](https://github.com/reydi-dev/spectiller/issues/14) to choose a reproducible bug, a fixed base commit, a failing regression check and a required project check command. The first milestone is complete when the agent fixes that bug, required checks pass and the browser links to its draft PR.
+Start with [ATM-14](https://github.com/reydi-dev/spectiller/issues/14) and the [frontend acceptance scenario](docs/first-frontend-task.md). The task is to clear a stale form error after the user edits a rejected GitHub URL. The first milestone is complete when the agent fixes that bug, required checks pass and the browser links to its draft PR.
 
 | Milestone | Deliverable |
 | --- | --- |
@@ -54,7 +54,7 @@ Start with [ATM-14](https://github.com/reydi-dev/spectiller/issues/14) to choose
 | 02 · Codebase understanding and planning | Focused or deep analysis, targeted questions, versioned acceptance criteria and an approved implementation plan |
 | 03 · Controlled and recoverable execution | Estimates, actual usage, configurable budgets, persistent jobs, cancellation and restart recovery |
 | 04 · Correction and review loop | Bounded test repair, reviewer-requested corrections on the same PR and handling of base-branch changes |
-| 05 · Team pilot readiness | Sign-in, project membership, selected private repositories and a second provider |
+| 05 · Team pilot readiness | Sign-in, project membership, selected private repositories and a second provider. An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results. |
 | 06 · Company pilot and product evaluation | A measured trial with the founder's software team using representative tasks |
 
 The [backlog](docs/issues.md) records acceptance checks and dependencies. Basic execution limits and cancellation are part of the first milestone. Later milestones extend reliability, scope and team access.
