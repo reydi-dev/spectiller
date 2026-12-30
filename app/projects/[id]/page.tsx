@@ -2,6 +2,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { db, Project, Task, Checkout, AiCheck } from "@/lib/db"
 import AiConnection from "../../ai-check"
+import TaskRun from "../../task-run"
+import { demoRepository, demoCommit, demoFile, isWeatherTask } from "@/lib/runs"
 import CheckoutForm from "../../checkout-form"
 import CreateForm from "../../create-form"
 
@@ -30,6 +32,9 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         {tasks.map(task => <article className="card" key={task.id}>
           <strong>{task.title}</strong>
           <p>{task.description}</p>
+          {project.repository === demoRepository && (isWeatherTask(task)
+            ? <TaskRun projectId={id} taskId={task.id} target={`${demoFile} at ${demoCommit.slice(0, 7)}`} />
+            : <small>Previous demo · Archived</small>)}
         </article>)}
         {!tasks.length && <p>No tasks yet.</p>}
       </section>

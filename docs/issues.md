@@ -26,7 +26,9 @@ Choose one reproducible small bug in an owned test repository and document the e
 - [x] Document the final browser walkthrough and expected evidence for creating the task, starting a run and opening its draft PR with the regression check passing.
 - [x] Record current manual effort and AI usage for a baseline comparison.
 
-**Selected scenario** · [Clear stale project form errors](https://github.com/reydi-dev/spectiller/blob/main/docs/first-frontend-task.md) at `335a3c6`. Chrome reproduced the stale alert. The expanded check rejected a form-wide reset and passed with a field-specific reset. The assisted trial recorded one Codex session, two human decisions on behavior and zero manual code edits. The scripted edit, browser check and typecheck took 8.20 seconds. Human minutes and token totals were unavailable. See the scenario for measurement limits.
+**Initial scenario** · The original form check ran on SpecTiller at `335a3c6`. The assisted trial recorded one Codex session, two human decisions and zero manual code edits. The scripted edit and checks took 8.20 seconds. Human minutes and token totals were unavailable.
+
+**Current scenario** · [Daybreak forecast units](first-frontend-task.md) at `7498ec5`. The first run used 3,040 tokens and passed the browser and TypeScript checks when verified separately.
 
 ## ATM-01 Check out a test repository at a fixed commit
 
@@ -67,11 +69,11 @@ Implement the first browser Start action and the model/tool loop for reading fil
 
 **Acceptance checks**
 
-- [ ] The scenario from ATM-14 produces a real diff for its requested bug fix.
-- [ ] Show queued, running, failed and completed progress in the task page.
-- [ ] Enforce a basic time, iteration and spending limit and allow cancellation from the first run.
-- [ ] Repository instructions cannot grant extra permissions or expose credentials.
-- [ ] A failed run records the error and leaves a reviewable run record.
+- [x] The scenario from ATM-14 produces a real diff for its requested bug fix.
+- [x] Show queued, running, failed and completed progress in the task page.
+- [x] Enforce a basic time, iteration and spending limit and allow cancellation from the first run.
+- [x] Repository instructions cannot grant extra permissions or expose credentials.
+- [x] A failed run records the error and leaves a reviewable run record.
 
 ## ATM-11 Run required checks and report the task diff
 

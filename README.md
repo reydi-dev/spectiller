@@ -4,7 +4,7 @@
 
 SpecTiller is building AI-powered software development automation. The product vision is to understand a codebase, refine requirements, plan implementation, write code, run tests and deliver pull requests ready for human review.
 
-The current release is a single-user local demo for creating projects, verifying public GitHub repositories and tracking project-specific tasks in SQLite. The roadmap covers the full journey from task intake to human-reviewed delivery.
+The current release is a single-user local demo for creating projects, verifying public GitHub repositories, tracking tasks and running the first frontend fix with Codex.
 
 ## Run locally
 
@@ -30,13 +30,21 @@ The app creates `data/tasks.sqlite` on first use. Keep the data directory to ret
 5. Try an invalid URL. The form should explain the error and leave the project list unchanged.
 6. Open a project and select **Prepare workspace**. Leave the SHA blank for the current default branch tip or enter a full commit SHA for a specific revision. Each successful request creates a separate checkout in `data/workspaces/<id>` and records its repository, branch and base commit in SQLite. The page links to the commit.
 
-## Development
+## Run the first task
+
+Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to `https://github.com/reydi-dev/spectiller-demo`. Create the task with the documented title and description, then select **Start**. Each run creates a fresh checkout at the pinned demo commit. The target is Daybreak, a standalone weather dashboard. Codex receives the task text and can read and edit only app/weather.tsx and inspect the Git diff.
+
+Use **Cancel** to stop a run. The server allows one active run per task, a two-minute deadline, a 60-second Codex timeout and five tool calls. It stops when reported usage reaches 12,000 tokens. Usage arrives after model responses, so the final count can exceed the threshold. Keep the local server running during the task.
+
+Open **View changes** to inspect the patch. Completion means a nonempty diff passed `git diff --check`. The browser and TypeScript checks are separate steps in the scenario.
 
 ### Local AI connection
 
 Install the Codex CLI with `codex` on your PATH and sign in with ChatGPT using `codex login`. Check the login with `codex login status` before starting Next.js. The local demo uses Codex App Server with isolated dynamic tools and `gpt-6.2-sol`. This requires a compatible CLI and model access under your ChatGPT plan.
 
 Open a project and select **Test AI connection**. Codex calls a test tool and returns its temporary value. The server records the reported model and token counts in SQLite. The test uses subscription capacity and sends no project files. A separate OpenAI API key is unnecessary for this local workflow.
+
+## Development
 
 Next.js serves the React UI and TypeScript API from the same application. Server pages read SQLite directly. The forms submit JSON to route handlers.
 
@@ -71,7 +79,3 @@ The [backlog](docs/issues.md) records acceptance checks and dependencies. Basic 
 The founder participates in a software team that can provide a potential commercial pilot setting. Before using company code, agree with the team on permitted repositories, AI providers and participants.
 
 Record the current workflow's human effort and AI usage before the pilot. Compare total human time from intake to merge, PR acceptance, major revisions, reopened tasks, failures and total AI cost. Include unsuccessful runs. Agree on sample selection and success thresholds before measuring results, then use the findings to decide how to expand the product.
-
-## Current release
-
-The local demo supports projects, public repository verification and project-specific tasks. AI execution, pull request publication, correction runs and team access are planned in the roadmap above.

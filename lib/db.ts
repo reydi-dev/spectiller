@@ -34,6 +34,18 @@ function openDatabase() {
       total_tokens INTEGER NOT NULL,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+    CREATE TABLE IF NOT EXISTS runs (
+      id TEXT PRIMARY KEY,
+      task_id INTEGER NOT NULL REFERENCES tasks(id),
+      checkout_id TEXT REFERENCES checkouts(id),
+      status TEXT NOT NULL CHECK(status IN ('queued','running','completed','failed','cancelled')),
+      model TEXT,
+      total_tokens INTEGER NOT NULL DEFAULT 0,
+      diff TEXT,
+      error TEXT
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS active_task_run ON runs(task_id)
+      WHERE status IN ('queued', 'running');
   `)
   return db
 }
@@ -45,3 +57,11 @@ export type Project = { id: number; name: string; repository: string; branch: st
 export type Task = { id: number; title: string; description: string }
 export type Checkout = { id: string; repository: string; branch: string; base_commit: string }
 export type AiCheck = { model: string; input_tokens: number; output_tokens: number; total_tokens: number }
+export type Run = {
+  id: string
+  status: "queued" | "running" | "completed" | "failed" | "cancelled"
+  model: string | null
+  total_tokens: number
+  diff: string | null
+  error: string | null
+}

@@ -1,0 +1,64 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import type { Run } from "@/lib/db"
+
+export default function TaskRun({ projectId, taskId, target }: { projectId: number; taskId: number; target: string }) {
+  const endpoint = `/api/projects/${projectId}/tasks/${taskId}/runs`
+  const [run, setRun] = useState<Run | null>(null)
+  const [pending, setPending] = useState(true)
+  const [error, setError] = useState("")
+  const active = run?.status === "queued" || run?.status === "running"
+
+  useEffect(() => {
+    const controller = new AbortController()
+    let timer: ReturnType<typeof setTimeout>
+    async function refresh() {
+      try {
+        const response = await fetch(endpoint, { signal: controller.signal, cache: "no-store" })
+        if (!response.ok) throw new Error()
+        const current: Run | null = await response.json()
+        setRun(current)
+        setPending(false)
+        if (current?.status === "queued" || current?.status === "running") {
+          timer = setTimeout(refresh, 1000)
+        }
+      } catch {
+        if (!controller.signal.aborted) setError("Could not load the run. Reload the page.")
+      }
+    }
+    void refresh()
+    return () => {
+      controller.abort()
+      clearTimeout(timer)
+    }
+  }, [endpoint, active])
+
+  async function submit() {
+    setPending(true)
+    setError("")
+    try {
+      const response = await fetch(active ? `${endpoint}?run=${run.id}` : endpoint, {
+        method: active ? "DELETE" : "POST",
+      })
+      if (!response.ok) throw new Error()
+      if (!active) setRun(await response.json())
+    } catch {
+      setError("Could not update the run. Reload the page.")
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return <>
+    <small>Daybreak · {target}</small>
+    <button disabled={pending} onClick={submit}>{active ? "Cancel" : "Start"}</button>
+    {error && <p role="alert">{error}</p>}
+    {run && <>
+      <p role="status">{run.status} · {run.model ?? "Codex"} · {run.total_tokens ?? 0} tokens</p>
+      <small>Run {run.id}</small>
+      {run.error && <p role="alert">{run.error}</p>}
+      {run.diff && <details><summary>View changes</summary><pre>{run.diff}</pre></details>}
+    </>}
+  </>
+}

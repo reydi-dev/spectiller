@@ -12,14 +12,20 @@ type Tool = {
 
 type Usage = { inputTokens: number; outputTokens: number; totalTokens: number }
 
-export async function runCodex(prompt: string, tools: Tool[]) {
+export async function runCodex(prompt: string, tools: Tool[], options?: {
+  signal: AbortSignal
+  onUsage: (model: string, usage: Usage) => void
+}) {
+  options?.signal.throwIfAborted()
   const child = spawn("codex", ["app-server", "--forced-login-method", "chatgpt"], {
     stdio: ["pipe", "pipe", "ignore"],
     env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: process.env.NODE_ENV },
   })
   const lines = createInterface({ input: child.stdout })
   const send = (message: object) => child.stdin.write(JSON.stringify(message) + "\n")
-  const timeout = setTimeout(() => child.kill("SIGKILL"), 60_000)
+  const stop = () => child.kill("SIGKILL")
+  const timeout = setTimeout(stop, 60_000)
+  options?.signal.addEventListener("abort", stop)
   let actualModel = ""
   let usage: Usage | undefined
   let calls = 0
@@ -32,6 +38,7 @@ export async function runCodex(prompt: string, tools: Tool[]) {
       capabilities: { experimentalApi: true },
     } })
     for await (const line of lines) {
+      options?.signal.throwIfAborted()
       const { id, method, params, result, error } = JSON.parse(line)
       if (error) throw new Error("Codex rejected the request.")
       if (id === 1 && result) {
@@ -52,11 +59,13 @@ export async function runCodex(prompt: string, tools: Tool[]) {
         } })
       } else if (method === "item/tool/call") {
         const tool = tools.find(t => t.name === params.tool)
-        if (!tool || ++calls > 5) throw new Error("Unexpected tool call.")
+        if (!tool || ++calls > 5) throw new Error("Tool limit reached.")
         const output = await tool.run(params.arguments)
         send({ id, result: { success: true, contentItems: [{ type: "inputText", text: output }] } })
       } else if (method === "thread/tokenUsage/updated") {
-        usage = params.tokenUsage.total
+        const total: Usage = params.tokenUsage.total
+        usage = total
+        options?.onUsage(actualModel, total)
       } else if (method === "item/completed" && params.item.type === "agentMessage") {
         text = params.item.text
       } else if (method === "turn/completed") {
@@ -71,6 +80,7 @@ export async function runCodex(prompt: string, tools: Tool[]) {
     throw new Error("Codex stopped before completing the request.")
   } finally {
     clearTimeout(timeout)
+    options?.signal.removeEventListener("abort", stop)
     lines.close()
     child.kill()
   }

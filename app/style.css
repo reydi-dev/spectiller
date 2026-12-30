@@ -57,6 +57,7 @@ input, textarea, button {
 textarea { resize: vertical; }
 button { background: #196b60; color: white; border: 0; cursor: pointer; font-weight: 600; }
 button:disabled { opacity: .65; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
 [role=alert] { color: #a22625; }
 @media (max-width: 720px) {
   .columns { grid-template-columns: 1fr; }

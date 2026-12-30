@@ -11,9 +11,10 @@ export function workspacePath(id: string) {
   return resolve("data/workspaces", id)
 }
 
-async function git(cwd: string, ...args: string[]) {
+async function git(cwd: string, signal: AbortSignal | undefined, ...args: string[]) {
   const { stdout } = await execute("git", args, {
     cwd,
+    signal,
     timeout: 60_000,
     env: {
       PATH: process.env.PATH,
@@ -27,7 +28,7 @@ async function git(cwd: string, ...args: string[]) {
   return stdout.trim()
 }
 
-export async function prepareCheckout(project: Project, commit?: string) {
+export async function prepareCheckout(project: Project, commit?: string, signal?: AbortSignal) {
   if (!/^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(project.repository)) {
     throw new Error("Invalid GitHub repository URL")
   }
@@ -36,11 +37,12 @@ export async function prepareCheckout(project: Project, commit?: string) {
   await mkdir(resolve("data/workspaces"), { recursive: true, mode: 0o700 })
   await mkdir(directory, { mode: 0o700 })
   try {
-    await git(directory, "clone", "--depth=1", "--no-checkout", "--", project.repository, ".")
-    const branch = await git(directory, "symbolic-ref", "--short", "HEAD")
-    if (commit) await git(directory, "fetch", "--depth=1", "origin", commit)
-    const baseCommit = await git(directory, "rev-parse", "--verify", commit ?? "HEAD")
-    await git(directory, "checkout", "--detach", baseCommit)
+    await git(directory, signal, "clone", "--depth=1", "--no-checkout", "--", project.repository, ".")
+    const branch = await git(directory, signal, "symbolic-ref", "--short", "HEAD")
+    if (commit) await git(directory, signal, "fetch", "--depth=1", "origin", commit)
+    const baseCommit = await git(directory, signal, "rev-parse", "--verify", commit ?? "HEAD")
+    await git(directory, signal, "checkout", "--detach", baseCommit)
+    signal?.throwIfAborted()
     db.prepare(`
       INSERT INTO checkouts (id, project_id, repository, branch, base_commit)
       VALUES (?, ?, ?, ?, ?)
@@ -50,4 +52,10 @@ export async function prepareCheckout(project: Project, commit?: string) {
     await rm(directory, { recursive: true, force: true })
     throw error
   }
+}
+
+export async function checkDiff(id: string, signal: AbortSignal) {
+  const directory = workspacePath(id)
+  await git(directory, signal, "diff", "--check")
+  return git(directory, signal, "diff", "--no-ext-diff", "--no-textconv", "HEAD")
 }

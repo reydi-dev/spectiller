@@ -1,0 +1,48 @@
+import { db, type Project, type Task } from "@/lib/db"
+import { cancelRun, demoRepository, isWeatherTask, startRun } from "@/lib/runs"
+
+type Context = { params: Promise<{ id: string; taskId: string }> }
+
+async function lookup({ params }: Context) {
+  const { id, taskId } = await params
+  const project = db.prepare("SELECT * FROM projects WHERE id = ? AND repository = ?")
+    .get(Number(id), demoRepository) as Project | undefined
+  const task = db.prepare("SELECT * FROM tasks WHERE id = ? AND project_id = ?")
+    .get(Number(taskId), Number(id)) as Task | undefined
+  return project && task ? { project, task } : null
+}
+
+function localRequest(request: Request) {
+  const origin = request.headers.get("origin")
+  return !origin || origin === `http://${request.headers.get("host")}`
+}
+
+export async function GET(_: Request, context: Context) {
+  const target = await lookup(context)
+  if (!target) return new Response(null, { status: 404 })
+  const run = db.prepare(`
+    SELECT id, status, model, total_tokens, diff, error FROM runs
+    WHERE task_id = ? ORDER BY rowid DESC LIMIT 1
+  `).get(target.task.id)
+  return Response.json(run ?? null)
+}
+
+export async function POST(request: Request, context: Context) {
+  if (!localRequest(request)) return new Response(null, { status: 403 })
+  const target = await lookup(context)
+  if (!target) return new Response(null, { status: 404 })
+  if (!isWeatherTask(target.task)) return Response.json({ error: "Archived demo task." }, { status: 409 })
+  const id = startRun(target.project, target.task)
+  if (!id) return Response.json({ error: "This task already has an active run." }, { status: 409 })
+  return Response.json({ id, status: "queued" }, { status: 202 })
+}
+
+export async function DELETE(request: Request, context: Context) {
+  if (!localRequest(request)) return new Response(null, { status: 403 })
+  const target = await lookup(context)
+  const id = new URL(request.url).searchParams.get("run")
+  if (!target || !id || !db.prepare("SELECT id FROM runs WHERE id = ? AND task_id = ?")
+    .get(id, target.task.id)) return new Response(null, { status: 404 })
+  cancelRun(id)
+  return new Response(null, { status: 204 })
+}
