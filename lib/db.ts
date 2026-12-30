@@ -25,6 +25,15 @@ function openDatabase() {
       branch TEXT NOT NULL,
       base_commit TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS ai_checks (
+      id INTEGER PRIMARY KEY,
+      project_id INTEGER NOT NULL REFERENCES projects(id),
+      model TEXT NOT NULL,
+      input_tokens INTEGER NOT NULL,
+      output_tokens INTEGER NOT NULL,
+      total_tokens INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
   `)
   return db
 }
@@ -35,3 +44,4 @@ export const db = local.taskDatabase ??= openDatabase()
 export type Project = { id: number; name: string; repository: string; branch: string }
 export type Task = { id: number; title: string; description: string }
 export type Checkout = { id: string; repository: string; branch: string; base_commit: string }
+export type AiCheck = { model: string; input_tokens: number; output_tokens: number; total_tokens: number }

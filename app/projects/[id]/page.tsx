@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { db, Project, Task, Checkout } from "@/lib/db"
+import { db, Project, Task, Checkout, AiCheck } from "@/lib/db"
+import AiConnection from "../../ai-check"
 import CheckoutForm from "../../checkout-form"
 import CreateForm from "../../create-form"
 
@@ -12,6 +13,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const project = db.prepare("SELECT * FROM projects WHERE id = ?").get(id) as Project | undefined
   if (!project) notFound()
   const tasks = db.prepare("SELECT * FROM tasks WHERE project_id = ? ORDER BY id DESC").all(id) as Task[]
+  const lastCheck = db.prepare(`
+    SELECT model, input_tokens, output_tokens, total_tokens
+    FROM ai_checks WHERE project_id = ? ORDER BY id DESC LIMIT 1
+  `)
+    .get(id) as AiCheck | undefined
   const checkouts = db.prepare("SELECT * FROM checkouts WHERE project_id = ? ORDER BY rowid DESC")
     .all(id) as Checkout[]
   return <>
@@ -30,6 +36,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <div>
         <CreateForm projectId={id} />
         <CheckoutForm projectId={id} />
+        <AiConnection projectId={id} lastCheck={lastCheck && { ...lastCheck }} />
       </div>
     </div>
     {checkouts.length > 0 && <section>

@@ -32,6 +32,12 @@ The app creates `data/tasks.sqlite` on first use. Keep the data directory to ret
 
 ## Development
 
+### Local AI connection
+
+Install the Codex CLI with `codex` on your PATH and sign in with ChatGPT using `codex login`. Check the login with `codex login status` before starting Next.js. The local demo uses Codex App Server with isolated dynamic tools and `gpt-6.2-sol`. This requires a compatible CLI and model access under your ChatGPT plan.
+
+Open a project and select **Test AI connection**. Codex calls a test tool and returns its temporary value. The server records the reported model and token counts in SQLite. The test uses subscription capacity and sends no project files. A separate OpenAI API key is unnecessary for this local workflow.
+
 Next.js serves the React UI and TypeScript API from the same application. Server pages read SQLite directly. The forms submit JSON to route handlers.
 
 | Location | Responsibility |

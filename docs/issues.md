@@ -52,10 +52,10 @@ Choose one provider and model for the first walkthrough. Use a server-side adapt
 
 **Acceptance checks**
 
-- [ ] A valid credential passes a connection check and invalid credentials show a useful error.
-- [ ] Credentials stay outside client responses, model context and logs.
-- [ ] The adapter supports the model/tool interaction needed for file edits and commands.
-- [ ] Record model identity and usage returned by the provider.
+- [x] A valid credential passes a connection check and invalid credentials show a useful error.
+- [x] Credentials stay outside client responses, model context and logs.
+- [x] The adapter supports the model/tool interaction needed for file edits and commands.
+- [x] Record model identity and usage returned by the provider.
 
 ## ATM-10 Execute a small task with a coding agent
 
