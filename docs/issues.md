@@ -85,10 +85,10 @@ Execute the configured check commands in the run workspace and report their resu
 
 **Acceptance checks**
 
-- [ ] Show passed, failed and skipped checks separately with exit codes and bounded logs.
-- [ ] The scenario regression check and required project checks pass before PR publication.
-- [ ] A failed or timed-out required check stops publication and shows the reason.
-- [ ] The result identifies the base commit and changed files.
+- [x] Show passed, failed and skipped checks separately with exit codes and bounded logs.
+- [x] The scenario regression check and required project checks pass before PR publication.
+- [x] A failed or timed-out required check stops publication and shows the reason.
+- [x] The result identifies the base commit and changed files.
 
 ## ATM-12 Publish the first draft pull request
 

@@ -34,9 +34,9 @@ The app creates `data/tasks.sqlite` on first use. Keep the data directory to ret
 
 Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to `https://github.com/reydi-dev/spectiller-demo`. Create the task with the documented title and description, then select **Start**. Each run creates a fresh checkout at the pinned demo commit. The target is Daybreak, a standalone weather dashboard. Codex receives the task text and can read and edit only app/weather.tsx and inspect the Git diff.
 
-Use **Cancel** to stop a run. The server allows one active run per task, a two-minute deadline, a 60-second Codex timeout and five tool calls. It stops when reported usage reaches 12,000 tokens. Usage arrives after model responses, so the final count can exceed the threshold. Keep the local server running during the task.
+Use **Cancel** to stop a run. The server allows one active run per task, a four-minute deadline, a 60-second Codex timeout and five tool calls. It stops when reported usage reaches 12,000 tokens. Usage arrives after model responses, so the final count can exceed the threshold. Keep the local server running during the task.
 
-Open **View changes** to inspect the patch. Completion means a nonempty diff passed `git diff --check`. The browser and TypeScript checks are separate steps in the scenario.
+Open **View changes** to inspect the patch. SpecTiller runs `git diff --check`, installs the locked dependencies with lifecycle scripts disabled, runs TypeScript and starts a temporary Daybreak server on port 3139 for the Chrome forecast check. Keep that port free and install Google Chrome. Each required check has a 45-second limit. The report retains exit codes and the last 4,000 characters of output per check. Completion requires all checks to pass and the verified diff to match the original patch.
 
 ### Local AI connection
 

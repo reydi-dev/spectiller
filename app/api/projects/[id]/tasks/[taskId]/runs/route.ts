@@ -21,10 +21,15 @@ export async function GET(_: Request, context: Context) {
   const target = await lookup(context)
   if (!target) return new Response(null, { status: 404 })
   const run = db.prepare(`
-    SELECT id, status, model, total_tokens, diff, error FROM runs
-    WHERE task_id = ? ORDER BY rowid DESC LIMIT 1
+    SELECT runs.id, status, model, total_tokens, diff, error, base_commit
+    FROM runs LEFT JOIN checkouts ON checkouts.id = runs.checkout_id
+    WHERE task_id = ? ORDER BY runs.rowid DESC LIMIT 1
   `).get(target.task.id)
-  return Response.json(run ?? null)
+  if (!run) return Response.json(null)
+  const checks = db.prepare(`
+    SELECT name, status, exit_code, log FROM run_checks WHERE run_id = ? ORDER BY rowid
+  `).all(run.id)
+  return Response.json({ ...run, checks })
 }
 
 export async function POST(request: Request, context: Context) {
@@ -34,7 +39,7 @@ export async function POST(request: Request, context: Context) {
   if (!isWeatherTask(target.task)) return Response.json({ error: "Archived demo task." }, { status: 409 })
   const id = startRun(target.project, target.task)
   if (!id) return Response.json({ error: "This task already has an active run." }, { status: 409 })
-  return Response.json({ id, status: "queued" }, { status: 202 })
+  return Response.json({ id, status: "queued", checks: [] }, { status: 202 })
 }
 
 export async function DELETE(request: Request, context: Context) {

@@ -46,6 +46,14 @@ function openDatabase() {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS active_task_run ON runs(task_id)
       WHERE status IN ('queued', 'running');
+    CREATE TABLE IF NOT EXISTS run_checks (
+      run_id TEXT NOT NULL REFERENCES runs(id),
+      name TEXT NOT NULL,
+      status TEXT NOT NULL CHECK(status IN ('passed','failed','skipped')),
+      exit_code INTEGER,
+      log TEXT NOT NULL DEFAULT '',
+      PRIMARY KEY (run_id, name)
+    );
   `)
   return db
 }
@@ -64,4 +72,6 @@ export type Run = {
   total_tokens: number
   diff: string | null
   error: string | null
+  base_commit: string | null
+  checks: { name: string; status: string; exit_code: number | null; log: string }[]
 }

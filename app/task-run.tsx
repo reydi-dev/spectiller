@@ -57,7 +57,18 @@ export default function TaskRun({ projectId, taskId, target }: { projectId: numb
     {run && <>
       <p role="status">{run.status} · {run.model ?? "Codex"} · {run.total_tokens ?? 0} tokens</p>
       <small>Run {run.id}</small>
+      {run.base_commit && <small>Base commit {run.base_commit}</small>}
       {run.error && <p role="alert">{run.error}</p>}
+      {run.checks.length > 0 && <section aria-label="Required checks">
+        <h3>Required checks</h3>
+        {run.checks.map(check => <details key={check.name}>
+          <summary>{check.name} · {active && check.status === "skipped" ? "pending" : check.status}
+            {check.exit_code !== null && ` · exit ${check.exit_code}`}
+          </summary>
+          <pre>{check.log || "No output."}</pre>
+        </details>)}
+      </section>}
+      {run.status === "completed" && !run.checks.length && <p>Checks were not recorded for this run.</p>}
       {run.diff && <details><summary>View changes</summary><pre>{run.diff}</pre></details>}
     </>}
   </>

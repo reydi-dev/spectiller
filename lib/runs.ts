@@ -3,6 +3,7 @@ import { lstat, readFile, realpath, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { checkDiff, prepareCheckout, workspacePath } from "./checkout"
 import { runCodex } from "./codex"
+import { requiredChecks, verifyRun } from "./checks"
 import { db, type Project, type Task } from "./db"
 
 export const demoRepository = "https://github.com/reydi-dev/spectiller-demo"
@@ -30,10 +31,12 @@ export function startRun(project: Project, task: Task) {
 }
 
 async function executeRun(id: string, project: Project, task: Task, cancel: AbortSignal) {
-  const deadline = AbortSignal.timeout(120_000)
+  const deadline = AbortSignal.timeout(240_000)
   const signal = AbortSignal.any([cancel, deadline])
   let failure = "Could not prepare the demo workspace."
   try {
+    const addCheck = db.prepare("INSERT INTO run_checks (run_id, name, status) VALUES (?, ?, 'skipped')")
+    for (const name of requiredChecks) addCheck.run(id, name)
     db.prepare("UPDATE runs SET status = 'running' WHERE id = ?").run(id)
     const checkout = await prepareCheckout(project, demoCommit, signal)
     db.prepare("UPDATE runs SET checkout_id = ? WHERE id = ?").run(checkout.id, id)
@@ -91,7 +94,14 @@ async function executeRun(id: string, project: Project, task: Task, cancel: Abor
     const diff = await checkDiff(checkout.id, signal)
     if (!diff) throw new Error(failure)
     signal.throwIfAborted()
-    db.prepare("UPDATE runs SET status = 'completed', diff = ? WHERE id = ?").run(diff, id)
+    db.prepare("UPDATE runs SET diff = ? WHERE id = ?").run(diff, id)
+    failure = "Required checks failed. Review the results before publishing."
+    if (!await verifyRun(id, root, signal)) throw new Error(failure)
+    if (await checkDiff(checkout.id, signal) !== diff) {
+      failure = "The workspace changed during verification."
+      throw new Error(failure)
+    }
+    db.prepare("UPDATE runs SET status = 'completed' WHERE id = ?").run(id)
   } catch (error) {
     const status = cancel.aborted ? "cancelled" : "failed"
     if (cancel.aborted) failure = "Run cancelled."
