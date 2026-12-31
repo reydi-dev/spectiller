@@ -36,6 +36,12 @@ Open a task and expand **Find relevant files**. Select **Refresh and analyze** t
 
 Focused analysis ranks up to four files by matching task terms in paths and content. Deep analysis also follows nearby relative imports. The report links to the indexed revision and lists missing evidence. The index stores search terms and relationships locally. It skips common generated paths, sensitive filenames and recognizable credential patterns. These filters are heuristic.
 
+## Review a task
+
+Index the repository, then select **Review task**. Codex reviews the task text and up to 160 lines from each of six relevant files at the indexed commit. It can ask questions, flag blockers or report missing evidence. The server validates file and line references before displaying links. A review does not start a coding run.
+
+The local database records the model, token counts, revision and review. ChatGPT subscription usage does not provide a dollar amount per review, so the cost field remains unknown.
+
 ## Run the first task
 
 Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to `https://github.com/reydi-dev/spectiller-demo`. Create the task with the documented title and description, then select **Start**. Each run creates a fresh checkout at the pinned demo commit. The target is Daybreak, a standalone weather dashboard. Codex receives the task text and can read and edit only app/weather.tsx and inspect the Git diff.
@@ -74,7 +80,7 @@ The first milestone is complete. SpecTiller fixed the forecast unit conversion i
 | Milestone | Deliverable |
 | --- | --- |
 | 01 · First task to pull request | Fixed-commit checkout, one provider, bounded coding-agent execution, required checks and a draft PR |
-| 02 · Codebase understanding and planning | Focused or deep analysis, targeted questions, versioned acceptance criteria and an approved implementation plan |
+| 02 · Codebase understanding and planning | Focused or deep analysis, targeted questions, versioned acceptance criteria, project rules for protected changes and an approved implementation plan |
 | 03 · Controlled and recoverable execution | Estimates, actual usage, configurable budgets, persistent jobs, cancellation and restart recovery |
 | 04 · Correction and review loop | Bounded test repair, reviewer-requested corrections on the same PR and handling of base-branch changes |
 | 05 · Team pilot readiness | Sign-in, project membership, selected private repositories and a second provider. An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results. |

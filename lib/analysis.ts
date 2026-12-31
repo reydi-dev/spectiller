@@ -62,6 +62,29 @@ export function getIndex(projectId: number) {
   return db.prepare("SELECT * FROM repository_indexes WHERE project_id = ?").get(projectId) as Snapshot | undefined
 }
 
+export async function reviewEvidence(project: Project, task: Task) {
+  const index = getIndex(project.id)
+  if (!index || index.repository !== project.repository) return
+  const report = analyzeTask(index, task, true)
+  const selected = report.evidence.slice(0, 6)
+  if (!selected.some(file => file.kind === "code")) return { revision: index.revision, sources: [] }
+  const sources = await readSnapshot(project, async source => {
+    const files = []
+    for (const file of selected) {
+      const entry = source.entries.find(value => value.endsWith("\t" + file.path))
+      const hash = entry?.match(/^100644 blob ([a-f0-9]+)\s/)?.[1]
+      if (!hash) continue
+      const text = await source.readBlob(hash)
+      if (secretValue.test(text) || text.includes("\0")) continue
+      const allLines = text.split("\n")
+      const lines = allLines.slice(0, 160)
+      files.push({ ...file, lines, truncated: lines.length < allLines.length })
+    }
+    return files
+  }, index.revision)
+  return { revision: index.revision, sources }
+}
+
 export function analyzeTask(index: Snapshot, task: Task, deep: boolean) {
   const files: FileIndex[] = JSON.parse(index.files)
   const query = words(task.title + " " + task.description)

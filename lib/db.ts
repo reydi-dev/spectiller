@@ -1,9 +1,7 @@
 import { mkdirSync } from "node:fs"
 import { DatabaseSync } from "node:sqlite"
 
-function openDatabase() {
-  mkdirSync("data", { recursive: true })
-  const db = new DatabaseSync("data/tasks.sqlite")
+function initializeSchema(db: DatabaseSync) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS projects (
       id INTEGER PRIMARY KEY,
@@ -69,13 +67,27 @@ function openDatabase() {
       indexed_at TEXT NOT NULL,
       files TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS task_reviews (
+      id INTEGER PRIMARY KEY,
+      task_id INTEGER NOT NULL REFERENCES tasks(id),
+      revision TEXT NOT NULL,
+      model TEXT,
+      input_tokens INTEGER NOT NULL DEFAULT 0,
+      output_tokens INTEGER NOT NULL DEFAULT 0,
+      total_tokens INTEGER NOT NULL DEFAULT 0,
+      cost_usd REAL,
+      report TEXT,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
   `)
-  return db
 }
 
 // Reuse the SQLite connection across Next.js development reloads.
 const local = globalThis as typeof globalThis & { taskDatabase?: DatabaseSync }
-export const db = local.taskDatabase ??= openDatabase()
+mkdirSync("data", { recursive: true })
+export const db = local.taskDatabase ??= new DatabaseSync("data/tasks.sqlite")
+// New tables must also be initialized when development reloads reuse the connection.
+initializeSchema(db)
 
 export type Project = { id: number; name: string; repository: string; branch: string }
 export type Task = { id: number; title: string; description: string }

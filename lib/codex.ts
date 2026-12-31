@@ -15,6 +15,7 @@ type Usage = { inputTokens: number; outputTokens: number; totalTokens: number }
 export async function runCodex(prompt: string, tools: Tool[], options?: {
   signal: AbortSignal
   onUsage: (model: string, usage: Usage) => void
+  outputSchema?: Record<string, unknown>
 }) {
   options?.signal.throwIfAborted()
   const child = spawn("codex", ["app-server", "--forced-login-method", "chatgpt"], {
@@ -57,6 +58,7 @@ export async function runCodex(prompt: string, tools: Tool[], options?: {
         actualModel = result.model
         send({ id: 3, method: "turn/start", params: {
           threadId: result.thread.id, input: [{ type: "text", text: prompt }],
+          outputSchema: options?.outputSchema,
         } })
       } else if (method === "item/tool/call") {
         const tool = tools.find(t => t.name === params.tool)

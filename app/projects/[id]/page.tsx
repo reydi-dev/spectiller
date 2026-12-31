@@ -4,6 +4,8 @@ import { db, Project, Task, Checkout, AiCheck } from "@/lib/db"
 import AiConnection from "../../ai-check"
 import TaskRun from "../../task-run"
 import TaskAnalysis from "../../task-analysis"
+import TaskReview from "../../task-review"
+import { lastReview } from "@/lib/review"
 import { demoRepository, demoCommit, demoFile, isWeatherTask } from "@/lib/runs"
 import CheckoutForm from "../../checkout-form"
 import CreateForm from "../../create-form"
@@ -34,6 +36,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
           <strong>{task.title}</strong>
           <p>{task.description}</p>
           <TaskAnalysis projectId={id} taskId={task.id} />
+          <TaskReview projectId={id} taskId={task.id} previous={lastReview(task.id)} />
           {project.repository === demoRepository && (isWeatherTask(task)
             ? <TaskRun projectId={id} taskId={task.id} target={`${demoFile} at ${demoCommit.slice(0, 7)}`} />
             : <small>Previous demo · Archived</small>)}

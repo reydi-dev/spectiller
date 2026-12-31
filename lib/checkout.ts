@@ -66,7 +66,7 @@ export async function readSnapshot<T>(project: Project, read: (source: {
   revision: string
   entries: string[]
   readBlob: (hash: string) => Promise<string>
-}) => Promise<T>) {
+}) => Promise<T>, pinnedRevision?: string) {
   validateRepository(project)
   const directory = await mkdtemp(resolve(tmpdir(), "spectiller-index-"))
   const signal = AbortSignal.timeout(90_000)
@@ -74,7 +74,12 @@ export async function readSnapshot<T>(project: Project, read: (source: {
     // Read committed objects directly so indexing never sees local edits or follows symlinks.
     await git(directory, signal, "clone", "--depth=1", "--no-checkout", "--", project.repository, ".")
     const branch = await git(directory, signal, "symbolic-ref", "--short", "HEAD")
-    const revision = await git(directory, signal, "rev-parse", "HEAD")
+    const tip = await git(directory, signal, "rev-parse", "HEAD")
+    // A review must use the indexed revision even if the default branch has advanced.
+    if (pinnedRevision && pinnedRevision !== tip) {
+      await git(directory, signal, "fetch", "--depth=1", "origin", pinnedRevision)
+    }
+    const revision = pinnedRevision ?? tip
     const tree = await git(directory, signal, "ls-tree", "-rlz", revision)
     return await read({
       branch, revision, entries: tree.split("\0"),

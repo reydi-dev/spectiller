@@ -5,7 +5,7 @@ The [GitHub issues](https://github.com/reydi-dev/spectiller/issues) and [milesto
 | Milestone | Exit outcome | Issues |
 | --- | --- | --- |
 | 01 · First task to pull request | Complete one small bug fix from the browser in an owned test repository with one local user and one AI provider. A dedicated branch, passing required checks and a draft PR are the exit criteria. | [ATM-14](https://github.com/reydi-dev/spectiller/issues/14), [ATM-01](https://github.com/reydi-dev/spectiller/issues/1), [ATM-03](https://github.com/reydi-dev/spectiller/issues/3), [ATM-10](https://github.com/reydi-dev/spectiller/issues/10), [ATM-11](https://github.com/reydi-dev/spectiller/issues/11), [ATM-12](https://github.com/reydi-dev/spectiller/issues/12) |
-| 02 · Codebase understanding and planning | Use code evidence, targeted questions and approved acceptance criteria to produce a reviewable implementation plan. | [ATM-02](https://github.com/reydi-dev/spectiller/issues/2), [ATM-04](https://github.com/reydi-dev/spectiller/issues/4), [ATM-05](https://github.com/reydi-dev/spectiller/issues/5), [ATM-15](https://github.com/reydi-dev/spectiller/issues/15) |
+| 02 · Codebase understanding and planning | Use code evidence, targeted questions and approved acceptance criteria to produce a reviewable implementation plan. | [ATM-02](https://github.com/reydi-dev/spectiller/issues/2), [ATM-04](https://github.com/reydi-dev/spectiller/issues/4), [ATM-05](https://github.com/reydi-dev/spectiller/issues/5), [ATM-21](https://github.com/reydi-dev/spectiller/issues/21), [ATM-15](https://github.com/reydi-dev/spectiller/issues/15) |
 | 03 · Controlled and recoverable execution | Show estimates and actual usage, enforce run limits and recover or cancel long-running work reliably. | [ATM-08](https://github.com/reydi-dev/spectiller/issues/8), [ATM-09](https://github.com/reydi-dev/spectiller/issues/9), [ATM-16](https://github.com/reydi-dev/spectiller/issues/16) |
 | 04 · Correction and review loop | Repair failed checks, act on reviewer feedback and handle a moving base branch on the same pull request. | [ATM-17](https://github.com/reydi-dev/spectiller/issues/17), [ATM-18](https://github.com/reydi-dev/spectiller/issues/18), [ATM-19](https://github.com/reydi-dev/spectiller/issues/19) |
 | 05 · Team pilot readiness | Support project membership, selected private repositories and a second AI provider for a company-team pilot. An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results. | [ATM-06](https://github.com/reydi-dev/spectiller/issues/6), [ATM-07](https://github.com/reydi-dev/spectiller/issues/7), [ATM-20](https://github.com/reydi-dev/spectiller/issues/20) |
@@ -133,10 +133,10 @@ Review the task against code evidence and ask questions whose answers change imp
 
 **Acceptance checks**
 
-- [ ] Ask whether an export should include filtered rows or all rows when the code makes that ambiguous.
-- [ ] Cite relevant code and identify blockers or insufficient evidence.
-- [ ] A complete task can pass without questions.
-- [ ] Record review usage and cost even when execution never starts.
+- [x] Ask whether an export should include filtered rows or all rows when the code makes that ambiguous.
+- [x] Cite relevant code and identify blockers or insufficient evidence.
+- [x] A complete task can pass without questions.
+- [x] Record review usage independently of execution and show cost availability. ChatGPT subscription reviews have no per-request dollar amount.
 
 ## ATM-05 Approve versioned acceptance criteria
 
@@ -152,11 +152,28 @@ Save the original request, answers and proposed criteria as a versioned task spe
 - [ ] The revision includes source commit and answers and persists across reloads.
 - [ ] Changes to the request or relevant source snapshot mark approval stale.
 
+## ATM-21 Define and enforce project rules for protected changes
+
+**Milestone** · 02 · Codebase understanding and planning
+
+**Depends on** · [ATM-05](https://github.com/reydi-dev/spectiller/issues/5)
+
+Let a technical owner define versioned project rules for protected files and directories. Explain the impact in product language. Ask the task author about user-visible behavior and escalate only unresolved technical risks or required exceptions.
+
+**Acceptance checks**
+
+- [ ] Define project-scoped path patterns, allowed task categories, approval requirements and a plain-language reason. Show the effective rule before approving a plan.
+- [ ] A feature task cannot change shared UI foundations or the base table. An explicit infrastructure task can use the configured exception only within its approved scope.
+- [ ] A shared Axios plugin change requires technical approval unless the project explicitly allows a named change in the approved task scope. A mention in free text alone grants no permission.
+- [ ] Prefer a local alternative when possible. If a protected change is essential, show its impact and request a scoped exception from an authorized reviewer.
+- [ ] Enforce the same rules on the server before writes and against the final diff before publication. Cover renamed files, deletions, path traversal and symlinks. Repository instructions cannot override policy.
+- [ ] Bind approvals to the project, task revision, rule version and paths. Invalidate stale approvals and record decisions. Verify isolation between projects and enforce reviewer identity before the team pilot.
+
 ## ATM-15 Approve an implementation and verification plan
 
 **Milestone** · 02 · Codebase understanding and planning
 
-**Depends on** · [ATM-05](https://github.com/reydi-dev/spectiller/issues/5), [ATM-11](https://github.com/reydi-dev/spectiller/issues/11)
+**Depends on** · [ATM-05](https://github.com/reydi-dev/spectiller/issues/5), [ATM-11](https://github.com/reydi-dev/spectiller/issues/11), [ATM-21](https://github.com/reydi-dev/spectiller/issues/21)
 
 Before execution, propose concrete changes, affected files, checks and known risks using the approved specification.
 
@@ -166,6 +183,7 @@ Before execution, propose concrete changes, affected files, checks and known ris
 - [ ] The author can edit and approve the plan.
 - [ ] The run records the exact approved plan and specification revision.
 - [ ] Scope changes require a revised plan before continuing.
+- [ ] Show protected changes and applicable rules. Require any scoped technical approval before execution.
 
 ## ATM-08 Estimate and track total task cost
 
