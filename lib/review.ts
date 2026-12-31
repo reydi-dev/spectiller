@@ -42,7 +42,7 @@ function parseReview(text: string, sources: Source[]): Review {
   }
 }
 
-export async function reviewTask(project: Project, task: Task) {
+export async function reviewTask(project: Project, task: Task, fa = false) {
   const evidence = await reviewEvidence(project, task)
   if (!evidence) return
   const { sources, revision } = evidence
@@ -64,7 +64,8 @@ export async function reviewTask(project: Project, task: Task) {
       "If requirements are clear, return no questions. Escalate only blockers that require a technical decision. " +
       "Identify concrete blockers and list missing evidence separately. Cite a nonempty source line for each question " +
       "or blocker using the exact file path and one-based line number. Keep the summary concise. " +
-      "Use the language of the task. Task: " + JSON.stringify({ title: task.title, description: task.description }),
+      (fa ? "Write in Persian. Preserve technical identifiers exactly. " : "Write in English. ") +
+      "Task: " + JSON.stringify({ title: task.title, description: task.description }),
       [{
         name: "read_evidence", description: "Retrieve numbered source lines for this task.",
         inputSchema: { type: "object", properties: {}, additionalProperties: false },
@@ -89,12 +90,13 @@ export async function reviewTask(project: Project, task: Task) {
 
 export function lastReview(taskId: number, reviewId?: number) {
   const row = db.prepare(`
-    SELECT revision, model, total_tokens, cost_usd, report
+    SELECT id, revision, model, total_tokens, cost_usd, report
     FROM task_reviews WHERE task_id = ? AND report IS NOT NULL AND (? IS NULL OR id = ?)
     ORDER BY id DESC LIMIT 1
   `).get(taskId, reviewId ?? null, reviewId ?? null)
   if (!row) return null
   return {
+    id: Number(row.id),
     revision: String(row.revision), model: row.model as string | null, totalTokens: Number(row.total_tokens),
     costUsd: row.cost_usd as number | null, review: JSON.parse(String(row.report)) as Review,
   }

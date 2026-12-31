@@ -1,13 +1,15 @@
 "use client"
 
+import { useLanguage } from "./language"
+
 import { useRouter } from "next/navigation"
 import { FormEvent, useState } from "react"
 
 export default function CreateForm({ projectId }: { projectId?: number }) {
   const router = useRouter()
+  const { t } = useLanguage()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
-  const type = projectId ? "task" : "project"
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -35,15 +37,15 @@ export default function CreateForm({ projectId }: { projectId?: number }) {
   }
 
   return <form onSubmit={submit}>
-    <h2>New {type}</h2>
+    <h2>{t(projectId ? "New task" : "New project")}</h2>
     {projectId ? <>
-      <label>Title<input name="title" required /></label>
-      <label>Description<textarea name="description" rows={4} required /></label>
+      <label>{t("Title")}<input dir="auto" name="title" required /></label>
+      <label>{t("Description")}<textarea dir="auto" name="description" rows={4} required /></label>
     </> : <>
-      <label>Project name<input name="name" required /></label>
-      <label>Public GitHub URL<input name="repository" placeholder="https://github.com/owner/repo" required /></label>
+      <label>{t("Project name")}<input name="name" required /></label>
+      <label>{t("Public GitHub URL")}<input dir="ltr" name="repository" placeholder="https://github.com/owner/repo" required /></label>
     </>}
-    {error && <p role="alert">{error}</p>}
-    <button disabled={pending}>{pending ? "Saving…" : `Create ${type}`}</button>
+    {error && <p role="alert">{t(error)}</p>}
+    <button disabled={pending}>{pending ? t("Saving…") : t(projectId ? "Create task" : "Create project")}</button>
   </form>
 }

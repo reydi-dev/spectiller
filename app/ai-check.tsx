@@ -1,5 +1,7 @@
 "use client"
 
+import { useLanguage } from "./language"
+
 import { useState } from "react"
 import type { AiCheck } from "@/lib/db"
 
@@ -7,6 +9,7 @@ export default function AiConnection({ projectId, lastCheck }: {
   projectId: number
   lastCheck?: AiCheck
 }) {
+  const { t } = useLanguage()
   const [check, setCheck] = useState(lastCheck)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
@@ -28,14 +31,14 @@ export default function AiConnection({ projectId, lastCheck }: {
 
   return <section className="card">
     <h2>OpenAI Codex</h2>
-    <p>Uses your local ChatGPT login and subscription limits.</p>
+    <p>{t("Uses your local ChatGPT login and subscription limits.")}</p>
     <button disabled={pending} onClick={testConnection}>
-      {pending ? "Testing…" : "Test AI connection"}
+      {pending ? t("Testing…") : t("Test AI connection")}
     </button>
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert">{t(error)}</p>}
     {check && <p role="status">
-      Last successful check · {check.model}<br />
-      {check.total_tokens} tokens ({check.input_tokens} input, {check.output_tokens} output)
+      {t("Last successful check")} · <bdi dir="ltr">{check.model}</bdi><br />
+      {check.total_tokens} {t("tokens")} ({check.input_tokens} {t("input")}, {check.output_tokens} {t("output")})
     </p>}
   </section>
 }

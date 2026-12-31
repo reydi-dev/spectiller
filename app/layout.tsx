@@ -1,13 +1,14 @@
-import Link from "next/link"
+import { cookies } from "next/headers"
+import { LanguageProvider } from "./language"
 import "./style.css"
 
 export const metadata = { title: "SpecTiller" }
 
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en">
+export default async function Layout({ children }: { children: React.ReactNode }) {
+  const fa = (await cookies()).get("language")?.value === "fa"
+  return <html lang={fa ? "fa" : "en"} dir={fa ? "rtl" : "ltr"}>
     <body>
-      <header><Link href="/"><i aria-hidden="true">✓</i> SpecTiller</Link></header>
-      <main>{children}</main>
+      <LanguageProvider fa={fa}><main>{children}</main></LanguageProvider>
     </body>
   </html>
 }

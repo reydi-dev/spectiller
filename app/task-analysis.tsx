@@ -1,11 +1,14 @@
 "use client"
 
+import { useLanguage } from "./language"
+
 import { useState } from "react"
 import type { analyzeTask } from "@/lib/analysis"
 
 type Report = ReturnType<typeof analyzeTask>
 
 export default function TaskAnalysis({ projectId, taskId }: { projectId: number; taskId: number }) {
+  const { t, fa } = useLanguage()
   const [depth, setDepth] = useState("focused")
   const [report, setReport] = useState<Report>()
   const [pending, setPending] = useState(false)
@@ -37,27 +40,27 @@ export default function TaskAnalysis({ projectId, taskId }: { projectId: number;
   }
 
   return <details>
-    <summary>Find relevant files</summary>
-    <label>Analysis depth
+    <summary>{t("Find relevant files")}</summary>
+    <label>{t("Analysis depth")}
       <select value={depth} disabled={pending} onChange={event => {
         setDepth(event.target.value)
         setReport(undefined)
       }}>
-        <option value="focused">Focused</option>
-        <option value="deep">Deep · include related imports</option>
+        <option value="focused">{t("Focused")}</option>
+        <option value="deep">{t("Deep · include related imports")}</option>
       </select>
     </label>
-    <button disabled={pending} onClick={() => analyze(false)}>Analyze indexed files</button>
-    <button disabled={pending} onClick={() => analyze(true)}>{pending ? "Working…" : "Refresh and analyze"}</button>
-    {message && <p role="status">{message}</p>}
+    <button disabled={pending} onClick={() => analyze(false)}>{t("Analyze indexed files")}</button>
+    <button disabled={pending} onClick={() => analyze(true)}>{pending ? t("Working…") : t("Refresh and analyze")}</button>
+    {message && <p role="status">{t(message)}</p>}
     {report && <>
-      <small>{report.branch} · {report.revision}</small>
-      <small>Indexed {new Date(report.indexed_at).toLocaleString()}</small>
+      <small dir="ltr">{report.branch} · {report.revision}</small>
+      <small>{t("Indexed")} {new Date(report.indexed_at).toLocaleString(fa ? "fa-IR" : "en-US")}</small>
       {report.evidence.map(file => <p key={file.path}>
-        <a href={file.url}>{file.path}</a> · {file.kind}
-        <small>{file.matched.join(", ") || "Related import"}</small>
+        <a dir="ltr" href={file.url}>{file.path}</a> · {t(file.kind)}
+        <small>{file.matched.join(", ") || t("Related import")}</small>
       </p>)}
-      {report.missing.length > 0 && <p>No matching evidence for {report.missing.join(", ")}.</p>}
+      {report.missing.length > 0 && <p>{t("No matching evidence for")} {report.missing.map(t).join("، ")}.</p>}
     </>}
   </details>
 }

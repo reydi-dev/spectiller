@@ -9,7 +9,8 @@ The [GitHub issues](https://github.com/reydi-dev/spectiller/issues) and [milesto
 | 03 · Controlled and recoverable execution | Show estimates and actual usage, enforce run limits and recover or cancel long-running work reliably. | [ATM-08](https://github.com/reydi-dev/spectiller/issues/8), [ATM-09](https://github.com/reydi-dev/spectiller/issues/9), [ATM-16](https://github.com/reydi-dev/spectiller/issues/16) |
 | 04 · Correction and review loop | Repair failed checks, act on reviewer feedback and handle a moving base branch on the same pull request. | [ATM-17](https://github.com/reydi-dev/spectiller/issues/17), [ATM-18](https://github.com/reydi-dev/spectiller/issues/18), [ATM-19](https://github.com/reydi-dev/spectiller/issues/19) |
 | 05 · Team pilot readiness | Support project membership, selected private repositories and a second AI provider for a company-team pilot. An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results. | [ATM-06](https://github.com/reydi-dev/spectiller/issues/6), [ATM-07](https://github.com/reydi-dev/spectiller/issues/7), [ATM-20](https://github.com/reydi-dev/spectiller/issues/20) |
-| 06 · Company pilot and product evaluation | Evaluate a representative task sample with the founder’s team, recording human effort, quality, rework and cost against its current workflow. | [ATM-13](https://github.com/reydi-dev/spectiller/issues/13) |
+| 06 · Product design and usability | Validate the task list, board and task-to-PR workflow with a task owner and reviewer in both languages | [ATM-22](https://github.com/reydi-dev/spectiller/issues/22), [ATM-23](https://github.com/reydi-dev/spectiller/issues/23), [ATM-24](https://github.com/reydi-dev/spectiller/issues/24) |
+| 07 · Company pilot and product evaluation | Evaluate a representative task sample with the founder’s team, recording human effort, quality, rework and cost against its current workflow. | [ATM-13](https://github.com/reydi-dev/spectiller/issues/13) |
 
 ## ATM-14 Define the first task-to-PR acceptance scenario
 
@@ -322,11 +323,53 @@ Extend the proven adapter to another provider so teams can select the provider a
 - [ ] Switching model or provider invalidates previous estimates and approvals.
 - [ ] Connection and credential isolation checks pass for both providers.
 
+## ATM-22 Design a responsive task list and board
+
+**Milestone** · 06 · Product design and usability
+
+**Depends on** · [ATM-7](https://github.com/reydi-dev/spectiller/issues/7), [ATM-20](https://github.com/reydi-dev/spectiller/issues/20), [ATM-19](https://github.com/reydi-dev/spectiller/issues/19), [ATM-21](https://github.com/reydi-dev/spectiller/issues/21)
+
+Give teams a consistent workspace for scanning and organizing tasks.
+
+**Acceptance checks**
+
+- [ ] With 20 or more tasks, users can search, filter by status and switch between a compact list and a board grouped by workflow stage.
+- [ ] Opening and closing a task preserves filters, scroll position and keyboard focus.
+- [ ] Use consistent typography, spacing and status indicators across desktop and mobile, including Persian RTL and English LTR.
+
+## ATM-23 Guide task owners and reviewers from intake to pull request
+
+**Milestone** · 06 · Product design and usability
+
+**Depends on** · [ATM-22](https://github.com/reydi-dev/spectiller/issues/22), [ATM-15](https://github.com/reydi-dev/spectiller/issues/15)
+
+Make the next action clear to a task owner with no coding background.
+
+**Acceptance checks**
+
+- [ ] The owner can create a task, answer product questions and approve acceptance criteria in plain language.
+- [ ] Show progress, costs, blocked actions and recovery options. Identify when a technical reviewer must intervene.
+- [ ] Reviewers can inspect changes and test results, request corrections and reach the draft PR from the task.
+
+## ATM-24 Validate usability before the company pilot
+
+**Milestone** · 06 · Product design and usability
+
+**Depends on** · [ATM-23](https://github.com/reydi-dev/spectiller/issues/23)
+
+Run a rehearsal with a task owner and reviewer on an authorized private test repository.
+
+**Acceptance checks**
+
+- [ ] Use a realistic frontend task from intake through a correction and draft PR review. Record time, points of confusion and requests for help.
+- [ ] Check both languages, mobile and desktop layouts and keyboard navigation. Include a failed run and recovery.
+- [ ] Fix and retest blocking issues. Document evidence that both roles can finish their steps without coaching before starting the pilot.
+
 ## ATM-13 Evaluate SpecTiller with the founder’s company team
 
-**Milestone** · 06 · Company pilot and product evaluation
+**Milestone** · 07 · Company pilot and product evaluation
 
-**Depends on** · [ATM-07](https://github.com/reydi-dev/spectiller/issues/7), [ATM-08](https://github.com/reydi-dev/spectiller/issues/8), [ATM-18](https://github.com/reydi-dev/spectiller/issues/18), [ATM-19](https://github.com/reydi-dev/spectiller/issues/19)
+**Depends on** · [ATM-07](https://github.com/reydi-dev/spectiller/issues/7), [ATM-08](https://github.com/reydi-dev/spectiller/issues/8), [ATM-18](https://github.com/reydi-dev/spectiller/issues/18), [ATM-19](https://github.com/reydi-dev/spectiller/issues/19), [ATM-24](https://github.com/reydi-dev/spectiller/issues/24)
 
 Use the founder’s access to a software team to arrange a commercial-team pilot with authorized repositories and representative tasks. Establish the baseline before the pilot starts.
 

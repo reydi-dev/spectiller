@@ -1,10 +1,13 @@
 "use client"
 
+import { useLanguage } from "./language"
+
 import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 
 export default function CheckoutForm({ projectId }: { projectId: number }) {
   const router = useRouter()
+  const { t } = useLanguage()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
 
@@ -34,11 +37,11 @@ export default function CheckoutForm({ projectId }: { projectId: number }) {
   }
 
   return <form onSubmit={submit}>
-    <h2>Prepare workspace</h2>
-    <label>Commit SHA (optional)
-      <input name="commit" placeholder="Latest default branch commit" disabled={pending} />
+    <h2>{t("Prepare workspace")}</h2>
+    <label>{t("Commit SHA (optional)")}
+      <input dir="ltr" name="commit" placeholder={t("Latest default branch commit")} disabled={pending} />
     </label>
-    {error && <p role="alert">{error}</p>}
-    <button disabled={pending}>{pending ? "Preparing…" : "Prepare workspace"}</button>
+    {error && <p role="alert">{t(error)}</p>}
+    <button disabled={pending}>{pending ? t("Preparing…") : t("Prepare workspace")}</button>
   </form>
 }

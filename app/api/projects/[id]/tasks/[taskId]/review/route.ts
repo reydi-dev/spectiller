@@ -1,5 +1,6 @@
 import { db, type Project, type Task } from "@/lib/db"
 import { lastReview, reviewTask } from "@/lib/review"
+import { getSpec } from "@/lib/spec"
 
 type Context = { params: Promise<{ id: string; taskId: string }> }
 
@@ -11,10 +12,14 @@ async function target(context: Context) {
   return project && task ? { project, task } : null
 }
 
-export async function GET(_: Request, context: Context) {
+export async function GET(request: Request, context: Context) {
   const match = await target(context)
   if (!match) return new Response(null, { status: 404 })
-  return Response.json(lastReview(match.task.id))
+  const review = lastReview(match.task.id)
+  if (new URL(request.url).searchParams.get("details") === "1") {
+    return Response.json({ review, spec: getSpec(match.project.id, match.task) })
+  }
+  return Response.json(review)
 }
 
 export async function POST(request: Request, context: Context) {
@@ -25,7 +30,7 @@ export async function POST(request: Request, context: Context) {
   const match = await target(context)
   if (!match) return Response.json({ error: "Task not found." }, { status: 404 })
   try {
-    const report = await reviewTask(match.project, match.task)
+    const report = await reviewTask(match.project, match.task, request.headers.get("accept-language") === "fa")
     if (!report) return Response.json({ error: "Index the repository first." }, { status: 409 })
     return Response.json(report)
   } catch {

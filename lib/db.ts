@@ -79,6 +79,18 @@ function initializeSchema(db: DatabaseSync) {
       report TEXT,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
+    CREATE TABLE IF NOT EXISTS task_specs (
+      id INTEGER PRIMARY KEY,
+      task_id INTEGER NOT NULL REFERENCES tasks(id),
+      review_id INTEGER NOT NULL REFERENCES task_reviews(id),
+      revision TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      answers TEXT NOT NULL,
+      criteria TEXT NOT NULL,
+      approved INTEGER NOT NULL CHECK(approved IN (0, 1))
+    );
+    CREATE INDEX IF NOT EXISTS specs_task ON task_specs(task_id, id);
   `)
 }
 

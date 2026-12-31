@@ -1,11 +1,10 @@
+import { cookies } from "next/headers"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { db, Project, Task, Checkout, AiCheck } from "@/lib/db"
 import AiConnection from "../../ai-check"
-import TaskRun from "../../task-run"
-import TaskAnalysis from "../../task-analysis"
-import TaskReview from "../../task-review"
-import { lastReview } from "@/lib/review"
+import TaskCard from "../../task-card"
+import type { Run } from "@/lib/db"
 import { demoRepository, demoCommit, demoFile, isWeatherTask } from "@/lib/runs"
 import CheckoutForm from "../../checkout-form"
 import CreateForm from "../../create-form"
@@ -17,7 +16,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   if (!Number.isSafeInteger(id)) notFound()
   const project = db.prepare("SELECT * FROM projects WHERE id = ?").get(id) as Project | undefined
   if (!project) notFound()
-  const tasks = db.prepare("SELECT * FROM tasks WHERE project_id = ? ORDER BY id DESC").all(id) as Task[]
+  const tasks = db.prepare(`
+    SELECT id, title, description,
+      (SELECT status FROM runs WHERE task_id = tasks.id ORDER BY rowid DESC LIMIT 1) AS status
+    FROM tasks WHERE project_id = ? ORDER BY id DESC
+  `).all(id) as (Task & { status: Run["status"] | null })[]
   const lastCheck = db.prepare(`
     SELECT model, input_tokens, output_tokens, total_tokens
     FROM ai_checks WHERE project_id = ? ORDER BY id DESC LIMIT 1
@@ -25,23 +28,23 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
     .get(id) as AiCheck | undefined
   const checkouts = db.prepare("SELECT * FROM checkouts WHERE project_id = ? ORDER BY rowid DESC")
     .all(id) as Checkout[]
+  const fa = (await cookies()).get("language")?.value === "fa"
   return <>
-    <Link href="/">← All projects</Link>
+    <Link href="/">{fa ? "همهٔ پروژه‌ها →" : "← All projects"}</Link>
     <h1>{project.name}</h1>
-    <a href={project.repository}>{project.repository} ↗</a> · {project.branch}
+    <a dir="ltr" href={project.repository}>{project.repository} ↗</a> · {project.branch}
     <div className="columns">
       <section>
-        <h2>Tasks</h2>
-        {tasks.map(task => <article className="card" key={task.id}>
-          <strong>{task.title}</strong>
-          <p>{task.description}</p>
-          <TaskAnalysis projectId={id} taskId={task.id} />
-          <TaskReview projectId={id} taskId={task.id} previous={lastReview(task.id)} />
-          {project.repository === demoRepository && (isWeatherTask(task)
-            ? <TaskRun projectId={id} taskId={task.id} target={`${demoFile} at ${demoCommit.slice(0, 7)}`} />
-            : <small>Previous demo · Archived</small>)}
-        </article>)}
-        {!tasks.length && <p>No tasks yet.</p>}
+        <h2>{fa ? "تسک‌ها" : "Tasks"}</h2>
+        {tasks.map(({ id: taskId, title, description, status }) => {
+          const task = { id: taskId, title, description }
+          const demo = project.repository === demoRepository
+          const archived = demo && !isWeatherTask(task)
+          return <TaskCard key={taskId} task={task} projectId={id} archived={archived}
+            initialStatus={status ?? undefined}
+            target={demo && !archived ? `${demoFile} at ${demoCommit.slice(0, 7)}` : undefined} />
+        })}
+        {!tasks.length && <p>{fa ? "هنوز تسکی ثبت نشده است." : "No tasks yet."}</p>}
       </section>
       <div>
         <CreateForm projectId={id} />
@@ -51,11 +54,11 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       </div>
     </div>
     {checkouts.length > 0 && <section>
-      <h2>Workspaces</h2>
+      <h2>{fa ? "فضاهای کاری" : "Workspaces"}</h2>
       {checkouts.map(checkout => <article className="card" key={checkout.id}>
-        <strong>{checkout.branch}</strong>
-        <p><a href={`${checkout.repository}/commit/${checkout.base_commit}`}>{checkout.base_commit}</a></p>
-        <small>Workspace {checkout.id}</small>
+        <strong dir="ltr">{checkout.branch}</strong>
+        <p><a dir="ltr" href={`${checkout.repository}/commit/${checkout.base_commit}`}>{checkout.base_commit}</a></p>
+        <small>{fa ? "فضای کاری" : "Workspace"} <bdi dir="ltr">{checkout.id}</bdi></small>
       </article>)}
     </section>}
   </>

@@ -1,10 +1,15 @@
 "use client"
 
+import { useLanguage } from "./language"
+
 import { useEffect, useState } from "react"
 import type { Run } from "@/lib/db"
 
-export default function TaskRun({ projectId, taskId, target }: { projectId: number; taskId: number; target: string }) {
+export default function TaskRun({ projectId, taskId, target, onStatus }: {
+  projectId: number; taskId: number; target: string; onStatus: (status: Run["status"]) => void
+}) {
   const endpoint = `/api/projects/${projectId}/tasks/${taskId}/runs`
+  const { t } = useLanguage()
   const [run, setRun] = useState<Run | null>(null)
   const [pending, setPending] = useState(true)
   const [publishing, setPublishing] = useState(false)
@@ -20,6 +25,7 @@ export default function TaskRun({ projectId, taskId, target }: { projectId: numb
         if (!response.ok) throw new Error()
         const current: Run | null = await response.json()
         setRun(current)
+        if (current) onStatus(current.status)
         setPending(false)
         // Schedule the next poll only after the current request finishes.
         if (current?.status === "queued" || current?.status === "running") {
@@ -34,7 +40,7 @@ export default function TaskRun({ projectId, taskId, target }: { projectId: numb
       controller.abort()
       clearTimeout(timer)
     }
-  }, [endpoint, active])
+  }, [endpoint, active, onStatus])
 
   async function submit() {
     setPending(true)
@@ -69,29 +75,29 @@ export default function TaskRun({ projectId, taskId, target }: { projectId: numb
   }
 
   return <>
-    <small>Daybreak · {target}</small>
-    <button disabled={pending || publishing} onClick={submit}>{active ? "Cancel" : "Start"}</button>
-    {error && <p role="alert">{error}</p>}
+    <small><bdi dir="ltr">Daybreak · {target}</bdi></small>
+    <button disabled={pending || publishing} onClick={submit}>{active ? t("Cancel") : t("Start")}</button>
+    {error && <p role="alert">{t(error)}</p>}
     {run && <>
-      <p role="status">{run.status} · {run.model ?? "Codex"} · {run.total_tokens ?? 0} tokens</p>
-      <small>Run {run.id}</small>
-      {run.base_commit && <small>Base commit {run.base_commit}</small>}
-      {run.error && <p role="alert">{run.error}</p>}
+      <p role="status">{t(run.status)} · <bdi dir="ltr">{run.model ?? "Codex"}</bdi> · {run.total_tokens ?? 0} {t("tokens")}</p>
+      <small>{t("Run")} <bdi dir="ltr">{run.id}</bdi></small>
+      {run.base_commit && <small>{t("Base commit")} <bdi dir="ltr">{run.base_commit}</bdi></small>}
+      {run.error && <p role="alert">{t(run.error)}</p>}
       {run.checks.length > 0 && <section aria-label="Required checks">
-        <h3>Required checks</h3>
+        <h3>{t("Required checks")}</h3>
         {run.checks.map(check => <details key={check.name}>
-          <summary>{check.name} · {active && check.status === "skipped" ? "pending" : check.status}
-            {check.exit_code !== null && ` · exit ${check.exit_code}`}
+          <summary>{t(check.name)} · {active && check.status === "skipped" ? t("pending") : t(check.status)}
+            {check.exit_code !== null && ` · ${t("exit")} ${check.exit_code}`}
           </summary>
-          <pre>{check.log || "No output."}</pre>
+          <pre>{check.log || t("No output.")}</pre>
         </details>)}
       </section>}
-      {run.status === "completed" && !run.checks.length && <p>Checks were not recorded for this run.</p>}
-      {run.diff && <details><summary>View changes</summary><pre>{run.diff}</pre></details>}
-      {run.pr_url ? <p><a href={run.pr_url}>Open pull request on GitHub ↗</a></p> :
+      {run.status === "completed" && !run.checks.length && <p>{t("Checks were not recorded for this run.")}</p>}
+      {run.diff && <details><summary>{t("View changes")}</summary><pre>{run.diff}</pre></details>}
+      {run.pr_url ? <p><a href={run.pr_url}>{t("Open pull request on GitHub ↗")}</a></p> :
         run.status === "completed" && run.checks.length > 0 && run.checks.every(c => c.status === "passed") &&
         <button disabled={publishing} onClick={publish}>
-          {publishing ? "Publishing…" : "Create draft PR"}
+          {publishing ? t("Publishing…") : t("Create draft PR")}
         </button>}
     </>}
   </>

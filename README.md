@@ -21,6 +21,10 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Stop the server with Ctrl+C
 
 The app creates `data/tasks.sqlite` on first use. Keep the data directory to retain projects and tasks. Git ignores the database and local environment files. The app binds to loopback and assumes a single trusted user.
 
+## Language
+
+Use the header switch to choose English or Persian. The browser remembers the choice and the page follows the selected writing direction. New reviews and acceptance criteria use the selected language. For existing text, expand **ترجمهٔ فارسی** and select **ترجمه به فارسی** to request a separate translation through Codex. This uses subscription capacity. Saved task text and approved criteria retain their original wording.
+
 ## Try the current release
 
 1. Enter a project name and a public repository URL such as `https://github.com/vercel/next.js`. The server verifies the repository and stores its canonical URL and default branch.
@@ -41,6 +45,12 @@ Focused analysis ranks up to four files by matching task terms in paths and cont
 Index the repository, then select **Review task**. Codex reviews the task text and up to 160 lines from each of six relevant files at the indexed commit. It can ask questions, flag blockers or report missing evidence. The server validates file and line references before displaying links. A review does not start a coding run.
 
 The local database records the model, token counts, revision and review. ChatGPT subscription usage does not provide a dollar amount per review, so the cost field remains unknown.
+
+## Approve acceptance criteria
+
+After a task review, answer each question and select **Generate criteria**. For a clear task, generate criteria directly. Edit one criterion per line and select **Approve criteria**. Each draft and approval preserves the original request, questions, answers and indexed commit in SQLite.
+
+Changing the request, reviewing it again or indexing a different commit marks the previous version stale. Review the current task and generate new criteria before approving. The Daybreak demo still runs against its pinned commit.
 
 ## Run the first task
 
@@ -75,7 +85,7 @@ Run `npm run typecheck` for TypeScript checks and `npm run build` for a producti
 
 ## Roadmap
 
-The first milestone is complete. SpecTiller fixed the forecast unit conversion in Daybreak, ran the required checks and created [draft PR #1](https://github.com/reydi-dev/spectiller-demo/pull/1). The [frontend scenario](docs/first-frontend-task.md) records the walkthrough. The next step is [ATM-02](https://github.com/reydi-dev/spectiller/issues/2), finding relevant code and tests for a task.
+The first milestone is complete. SpecTiller fixed the forecast unit conversion in Daybreak, ran the required checks and created [draft PR #1](https://github.com/reydi-dev/spectiller-demo/pull/1). The [frontend scenario](docs/first-frontend-task.md) records the walkthrough.
 
 | Milestone | Deliverable |
 | --- | --- |
@@ -84,7 +94,8 @@ The first milestone is complete. SpecTiller fixed the forecast unit conversion i
 | 03 · Controlled and recoverable execution | Estimates, actual usage, configurable budgets, persistent jobs, cancellation and restart recovery |
 | 04 · Correction and review loop | Bounded test repair, reviewer-requested corrections on the same PR and handling of base-branch changes |
 | 05 · Team pilot readiness | Sign-in, project membership, selected private repositories and a second provider. An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results. |
-| 06 · Company pilot and product evaluation | A measured trial with the founder's software team using representative tasks |
+| 06 · Product design and usability | Validate the task list, board and task-to-PR workflow with a task owner and reviewer in both languages |
+| 07 · Company pilot and product evaluation | A measured trial with the founder's software team using representative tasks |
 
 The [backlog](docs/issues.md) records acceptance checks and dependencies. Basic execution limits and cancellation are part of the first milestone. Later milestones extend reliability, scope and team access.
 
