@@ -61,6 +61,14 @@ function openDatabase() {
       branch TEXT NOT NULL UNIQUE,
       commit_sha TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS repository_indexes (
+      project_id INTEGER PRIMARY KEY REFERENCES projects(id),
+      repository TEXT NOT NULL,
+      branch TEXT NOT NULL,
+      revision TEXT NOT NULL,
+      indexed_at TEXT NOT NULL,
+      files TEXT NOT NULL
+    );
   `)
   return db
 }

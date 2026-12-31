@@ -30,6 +30,12 @@ The app creates `data/tasks.sqlite` on first use. Keep the data directory to ret
 5. Try an invalid URL. The form should explain the error and leave the project list unchanged.
 6. Open a project and select **Prepare workspace**. Leave the SHA blank for the current default branch tip or enter a full commit SHA for a specific revision. Each successful request creates a separate checkout in `data/workspaces/<id>` and records its repository, branch and base commit in SQLite. The page links to the commit.
 
+## Find relevant files
+
+Open a task and expand **Find relevant files**. Select **Refresh and analyze** to index the default branch at a specific commit. Use **Analyze indexed files** to reuse the last successful index. A failed refresh preserves that index.
+
+Focused analysis ranks up to four files by matching task terms in paths and content. Deep analysis also follows nearby relative imports. The report links to the indexed revision and lists missing evidence. The index stores search terms and relationships locally. It skips common generated paths, sensitive filenames and recognizable credential patterns. These filters are heuristic.
+
 ## Run the first task
 
 Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to `https://github.com/reydi-dev/spectiller-demo`. Create the task with the documented title and description, then select **Start**. Each run creates a fresh checkout at the pinned demo commit. The target is Daybreak, a standalone weather dashboard. Codex receives the task text and can read and edit only app/weather.tsx and inspect the Git diff.

@@ -118,10 +118,10 @@ Build focused and deep analysis over repository snapshots, starting with relevan
 
 **Acceptance checks**
 
-- [ ] Show the source commit, indexed timestamp and relevant file links.
-- [ ] The user can choose focused or deeper analysis and see missing evidence.
-- [ ] Refresh detects a changed branch and preserves the last usable snapshot after failure.
-- [ ] Exclude secrets and generated files and isolate context by project.
+- [x] Show the source commit, indexed timestamp and relevant file links.
+- [x] The user can choose focused or deeper analysis and see missing evidence.
+- [x] Refresh detects a changed branch and preserves the last usable snapshot after failure.
+- [x] Exclude secrets and generated files and isolate context by project.
 
 ## ATM-04 Assess task feasibility and ask targeted questions
 

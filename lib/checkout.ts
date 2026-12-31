@@ -1,6 +1,7 @@
 import { execFile } from "node:child_process"
 import { randomUUID } from "node:crypto"
-import { mkdir, rm } from "node:fs/promises"
+import { mkdir, mkdtemp, rm } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import { promisify } from "node:util"
 import { db, type Project } from "./db"
@@ -28,10 +29,14 @@ async function git(cwd: string, signal: AbortSignal | undefined, ...args: string
   return stdout.trim()
 }
 
-export async function prepareCheckout(project: Project, commit?: string, signal?: AbortSignal) {
+function validateRepository(project: Project) {
   if (!/^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+$/i.test(project.repository)) {
     throw new Error("Invalid GitHub repository URL")
   }
+}
+
+export async function prepareCheckout(project: Project, commit?: string, signal?: AbortSignal) {
+  validateRepository(project)
   const id = randomUUID()
   const directory = workspacePath(id)
   await mkdir(resolve("data/workspaces"), { recursive: true, mode: 0o700 })
@@ -53,6 +58,30 @@ export async function prepareCheckout(project: Project, commit?: string, signal?
   } catch (error) {
     await rm(directory, { recursive: true, force: true })
     throw error
+  }
+}
+
+export async function readSnapshot<T>(project: Project, read: (source: {
+  branch: string
+  revision: string
+  entries: string[]
+  readBlob: (hash: string) => Promise<string>
+}) => Promise<T>) {
+  validateRepository(project)
+  const directory = await mkdtemp(resolve(tmpdir(), "spectiller-index-"))
+  const signal = AbortSignal.timeout(90_000)
+  try {
+    // Read committed objects directly so indexing never sees local edits or follows symlinks.
+    await git(directory, signal, "clone", "--depth=1", "--no-checkout", "--", project.repository, ".")
+    const branch = await git(directory, signal, "symbolic-ref", "--short", "HEAD")
+    const revision = await git(directory, signal, "rev-parse", "HEAD")
+    const tree = await git(directory, signal, "ls-tree", "-rlz", revision)
+    return await read({
+      branch, revision, entries: tree.split("\0"),
+      readBlob: hash => git(directory, signal, "cat-file", "blob", hash),
+    })
+  } finally {
+    await rm(directory, { recursive: true, force: true })
   }
 }
 
