@@ -14,6 +14,7 @@ const api = "https://api.github.com"
 export class PublishError extends Error {}
 
 async function githubClient() {
+  // Read credentials through Git stdin and keep the token inside the server client.
   const credentials = execute("git", ["credential", "fill"], {
     env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
     timeout: 5000,
@@ -86,6 +87,7 @@ export async function publishDraft(task: Task, projectId: number, id: string): P
   if (owner.login !== "reydi-dev" || !repository.permissions?.push) {
     throw new PublishError("Sign in as reydi-dev with write access to Daybreak.")
   }
+  // A retry can follow a lost response after GitHub has already created the PR.
   const pulls = await github(`${root}/pulls?state=all&head=reydi-dev:${branch}`)
   let pull = pulls.find((item: { head: { ref: string } }) => item.head.ref === branch)
   if (!pull) {
@@ -99,6 +101,7 @@ export async function publishDraft(task: Task, projectId: number, id: string): P
     })
     const refs = await github(`${root}/git/matching-refs/heads/${branch}`)
     const ref = refs.find((item: { ref: string }) => item.ref === `refs/heads/${branch}`)
+    // A previous attempt may have created the branch but stopped before opening the PR.
     if (ref) {
       const commit = await github(`${root}/git/commits/${ref.object.sha}`)
       if (commit.tree.sha !== tree.sha || commit.parents[0]?.sha !== run.base_commit) {

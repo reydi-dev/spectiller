@@ -44,6 +44,7 @@ function openDatabase() {
       diff TEXT,
       error TEXT
     );
+    -- Enforce one active run per task even when two requests arrive together.
     CREATE UNIQUE INDEX IF NOT EXISTS active_task_run ON runs(task_id)
       WHERE status IN ('queued', 'running');
     CREATE TABLE IF NOT EXISTS run_checks (
@@ -64,6 +65,7 @@ function openDatabase() {
   return db
 }
 
+// Reuse the SQLite connection across Next.js development reloads.
 const local = globalThis as typeof globalThis & { taskDatabase?: DatabaseSync }
 export const db = local.taskDatabase ??= openDatabase()
 

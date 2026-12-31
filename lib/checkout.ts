@@ -35,9 +35,11 @@ export async function prepareCheckout(project: Project, commit?: string, signal?
   const id = randomUUID()
   const directory = workspacePath(id)
   await mkdir(resolve("data/workspaces"), { recursive: true, mode: 0o700 })
+  // Claim the directory before cleanup can run so a failed attempt owns everything it removes.
   await mkdir(directory, { mode: 0o700 })
   try {
     await git(directory, signal, "clone", "--depth=1", "--no-checkout", "--", project.repository, ".")
+    // Read the default branch before detaching HEAD at the selected revision.
     const branch = await git(directory, signal, "symbolic-ref", "--short", "HEAD")
     if (commit) await git(directory, signal, "fetch", "--depth=1", "origin", commit)
     const baseCommit = await git(directory, signal, "rev-parse", "--verify", commit ?? "HEAD")

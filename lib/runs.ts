@@ -6,6 +6,7 @@ import { runCodex } from "./codex"
 import { requiredChecks, verifyRun } from "./checks"
 import { db, type Project, type Task } from "./db"
 
+// The first demo uses a fixed revision so every attempt starts with the same bug.
 export const demoRepository = "https://github.com/reydi-dev/spectiller-demo"
 export const demoCommit = "7498ec5e9912bd152e4a3872b50686f95aa4563f"
 export const demoFile = "app/weather.tsx"
@@ -42,6 +43,7 @@ async function executeRun(id: string, project: Project, task: Task, cancel: Abor
     db.prepare("UPDATE runs SET checkout_id = ? WHERE id = ?").run(checkout.id, id)
     const root = await realpath(workspacePath(checkout.id))
     const path = join(root, demoFile)
+    // Reject symlinks in the file or its parent directories before exposing the edit tool.
     if (await realpath(path) !== path || !(await lstat(path)).isFile()) {
       throw new Error("Invalid demo file.")
     }
@@ -97,6 +99,7 @@ async function executeRun(id: string, project: Project, task: Task, cancel: Abor
     db.prepare("UPDATE runs SET diff = ? WHERE id = ?").run(diff, id)
     failure = "Required checks failed. Review the results before publishing."
     if (!await verifyRun(id, root, signal)) throw new Error(failure)
+    // Only the exact patch that passed verification can be published.
     if (await checkDiff(checkout.id, signal) !== diff) {
       failure = "The workspace changed during verification."
       throw new Error(failure)

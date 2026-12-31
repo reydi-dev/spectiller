@@ -21,6 +21,7 @@ function command(cwd: string, executable: string, args: string[], signal: AbortS
   child.stderr.on("data", capture)
   const stop = () => {
     if (!child.pid) return
+    // Stop the whole process group so npm cannot leave a preview server running.
     try { process.kill(-child.pid, "SIGKILL") } catch { /* Already exited. */ }
   }
   signal.addEventListener("abort", stop, { once: true })
@@ -38,6 +39,7 @@ async function forecast(cwd: string, signal: AbortSignal): Promise<Result> {
     "node_modules/next/dist/bin/next", "dev", "--webpack", "-H", "127.0.0.1", "-p", "3139",
   ], signal)
   try {
+    // Wait for this preview to bind its port before launching Chrome.
     while (!server.log().includes("Ready in")) {
       const stopped = await Promise.race([server.done, new Promise(resolve => setTimeout(resolve, 100))])
       if (stopped) return { status: "failed", exitCode: null, log: server.log() || "Preview failed to start." }

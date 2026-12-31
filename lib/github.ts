@@ -1,4 +1,5 @@
 export async function verifyRepository(input: string) {
+  // Build API requests from validated owner and repository names on a fixed host.
   const match = input.match(/^https:\/\/github\.com\/([a-z0-9-]+)\/([a-z0-9_.-]+)\/?$/i)
   const repo = match?.[2].replace(/\.git$/i, "")
   if (!match || !repo || repo === "." || repo === "..") {

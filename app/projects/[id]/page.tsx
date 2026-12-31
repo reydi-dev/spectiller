@@ -41,6 +41,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
       <div>
         <CreateForm projectId={id} />
         <CheckoutForm projectId={id} />
+        {/* SQLite rows have a null prototype. React needs a plain object across this boundary. */}
         <AiConnection projectId={id} lastCheck={lastCheck && { ...lastCheck }} />
       </div>
     </div>

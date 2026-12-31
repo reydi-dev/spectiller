@@ -21,6 +21,7 @@ export default function TaskRun({ projectId, taskId, target }: { projectId: numb
         const current: Run | null = await response.json()
         setRun(current)
         setPending(false)
+        // Schedule the next poll only after the current request finishes.
         if (current?.status === "queued" || current?.status === "running") {
           timer = setTimeout(refresh, 1000)
         }

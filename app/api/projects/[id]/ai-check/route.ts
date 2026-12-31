@@ -12,6 +12,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: "Project not found." }, { status: 404 })
   }
 
+  // A fresh value proves the model received the tool result during this request.
   const value = randomUUID()
   try {
     const result = await runCodex("Call connection_check once and return only its exact value.", [{
