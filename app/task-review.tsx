@@ -44,7 +44,7 @@ export default function TaskReview({ projectId, taskId, previous }: {
             </details>
           </div>)}
         </div>)}
-      {report.review.missing.map((entry, index) => <div key={index}>Missing evidence · {entry}</p>)}
+      {report.review.missing.map((entry, index) => <div key={index}>Missing evidence · {entry}</div>)}
       {report.model && <small>{report.model} · {report.totalTokens} tokens · {
         report.costUsd === null ? "Subscription cost unavailable" : `$${report.costUsd}`
       }</small>}
