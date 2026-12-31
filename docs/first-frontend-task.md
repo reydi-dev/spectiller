@@ -19,3 +19,7 @@ The baseline passed TypeScript and failed the forecast check. Tehran showed 24°
 1. Register the target repository in SpecTiller and enter the task above. Record the task ID and pinned commit.
 2. Select Start once. Capture the run ID, model, usage and changed files.
 3. Confirm both checks passed. Open the linked draft PR and record its URL, branch, diff and check results. Verify the default branch was untouched.
+
+## First verified draft
+
+[Daybreak PR #1](https://github.com/reydi-dev/spectiller-demo/pull/1) came from run `8d897a6b-3864-4bb3-b0bc-35eeb5a1f4d1` on branch `spectiller/run-8d897a6b-3864-4bb3-b0bc-35eeb5a1f4d1`. The model used 3,040 tokens. The [patch](https://github.com/reydi-dev/spectiller-demo/pull/1/files) changes only `app/weather.tsx`. Dependencies, TypeScript and the forecast check passed with exit code 0. The default branch stayed at `7498ec5`. Retrying returned the same draft.

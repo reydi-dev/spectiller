@@ -7,6 +7,7 @@ export default function TaskRun({ projectId, taskId, target }: { projectId: numb
   const endpoint = `/api/projects/${projectId}/tasks/${taskId}/runs`
   const [run, setRun] = useState<Run | null>(null)
   const [pending, setPending] = useState(true)
+  const [publishing, setPublishing] = useState(false)
   const [error, setError] = useState("")
   const active = run?.status === "queued" || run?.status === "running"
 
@@ -50,9 +51,25 @@ export default function TaskRun({ projectId, taskId, target }: { projectId: numb
     }
   }
 
+  async function publish() {
+    if (!run) return
+    setPublishing(true)
+    setError("")
+    try {
+      const response = await fetch(`${endpoint}?run=${run.id}`, { method: "PATCH" })
+      const result = await response.json()
+      if (!response.ok) setError(result.error)
+      else setRun({ ...run, pr_url: result.url })
+    } catch {
+      setError("Could not reach the server. Retry the same run.")
+    } finally {
+      setPublishing(false)
+    }
+  }
+
   return <>
     <small>Daybreak · {target}</small>
-    <button disabled={pending} onClick={submit}>{active ? "Cancel" : "Start"}</button>
+    <button disabled={pending || publishing} onClick={submit}>{active ? "Cancel" : "Start"}</button>
     {error && <p role="alert">{error}</p>}
     {run && <>
       <p role="status">{run.status} · {run.model ?? "Codex"} · {run.total_tokens ?? 0} tokens</p>
@@ -70,6 +87,11 @@ export default function TaskRun({ projectId, taskId, target }: { projectId: numb
       </section>}
       {run.status === "completed" && !run.checks.length && <p>Checks were not recorded for this run.</p>}
       {run.diff && <details><summary>View changes</summary><pre>{run.diff}</pre></details>}
+      {run.pr_url ? <p><a href={run.pr_url}>Open pull request on GitHub ↗</a></p> :
+        run.status === "completed" && run.checks.length > 0 && run.checks.every(c => c.status === "passed") &&
+        <button disabled={publishing} onClick={publish}>
+          {publishing ? "Publishing…" : "Create draft PR"}
+        </button>}
     </>}
   </>
 }

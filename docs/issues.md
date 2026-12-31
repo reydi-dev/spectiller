@@ -100,11 +100,13 @@ Use a locally authorized GitHub connection for the owned test repository to push
 
 **Acceptance checks**
 
-- [ ] The PR contains the task, base commit, change summary, check results and recorded usage.
-- [ ] Retrying publication reuses the same branch and PR.
-- [ ] The default branch remains untouched.
-- [ ] Missing write access reports a clear error and preserves the local result.
-- [ ] Complete the ATM-14 walkthrough and link its evidence.
+- [x] The PR contains the task, base commit, change summary, check results and recorded usage.
+- [x] Retrying publication reuses the same branch and PR.
+- [x] The default branch remains untouched.
+- [x] Missing write access reports a clear error and preserves the local result.
+- [x] Complete the ATM-14 walkthrough and link its evidence.
+
+Verified in [Daybreak PR #1](https://github.com/reydi-dev/spectiller-demo/pull/1). The user reviewed the patch. A repeated request returned the same PR, main stayed at 7498ec5, and a simulated permission failure preserved the patch. [Walkthrough](https://github.com/reydi-dev/spectiller/blob/main/docs/first-frontend-task.md).
 
 ## ATM-02 Find relevant code and tests with selectable analysis depth
 

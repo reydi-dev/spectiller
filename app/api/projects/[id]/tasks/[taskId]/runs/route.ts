@@ -1,4 +1,5 @@
 import { db, type Project, type Task } from "@/lib/db"
+import { publishDraft, PublishError } from "@/lib/publish"
 import { cancelRun, demoRepository, isWeatherTask, startRun } from "@/lib/runs"
 
 type Context = { params: Promise<{ id: string; taskId: string }> }
@@ -21,8 +22,9 @@ export async function GET(_: Request, context: Context) {
   const target = await lookup(context)
   if (!target) return new Response(null, { status: 404 })
   const run = db.prepare(`
-    SELECT runs.id, status, model, total_tokens, diff, error, base_commit
+    SELECT runs.id, status, model, total_tokens, diff, error, base_commit, publications.url AS pr_url
     FROM runs LEFT JOIN checkouts ON checkouts.id = runs.checkout_id
+    LEFT JOIN publications ON publications.run_id = runs.id
     WHERE task_id = ? ORDER BY runs.rowid DESC LIMIT 1
   `).get(target.task.id)
   if (!run) return Response.json(null)
@@ -30,6 +32,20 @@ export async function GET(_: Request, context: Context) {
     SELECT name, status, exit_code, log FROM run_checks WHERE run_id = ? ORDER BY rowid
   `).all(run.id)
   return Response.json({ ...run, checks })
+}
+
+export async function PATCH(request: Request, context: Context) {
+  if (!localRequest(request)) return new Response(null, { status: 403 })
+  const target = await lookup(context)
+  const id = new URL(request.url).searchParams.get("run")
+  if (!target || !id || !isWeatherTask(target.task)) return new Response(null, { status: 404 })
+  try {
+    return Response.json(await publishDraft(target.task, target.project.id, id))
+  } catch (error) {
+    const message = error instanceof PublishError ? error.message :
+      "Could not publish the draft. Check the workspace and GitHub connection, then retry."
+    return Response.json({ error: message }, { status: 409 })
+  }
 }
 
 export async function POST(request: Request, context: Context) {

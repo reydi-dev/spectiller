@@ -54,6 +54,12 @@ function openDatabase() {
       log TEXT NOT NULL DEFAULT '',
       PRIMARY KEY (run_id, name)
     );
+    CREATE TABLE IF NOT EXISTS publications (
+      run_id TEXT PRIMARY KEY REFERENCES runs(id),
+      url TEXT NOT NULL,
+      branch TEXT NOT NULL UNIQUE,
+      commit_sha TEXT NOT NULL
+    );
   `)
   return db
 }
@@ -73,5 +79,6 @@ export type Run = {
   diff: string | null
   error: string | null
   base_commit: string | null
+  pr_url: string | null
   checks: { name: string; status: string; exit_code: number | null; log: string }[]
 }

@@ -38,6 +38,10 @@ Use **Cancel** to stop a run. The server allows one active run per task, a four-
 
 Open **View changes** to inspect the patch. SpecTiller runs `git diff --check`, installs the locked dependencies with lifecycle scripts disabled, runs TypeScript and starts a temporary Daybreak server on port 3139 for the Chrome forecast check. Keep that port free and install Google Chrome. Each required check has a 45-second limit. The report retains exit codes and the last 4,000 characters of output per check. Completion requires all checks to pass and the verified diff to match the original patch.
 
+### Publish a draft pull request
+
+Use the local Git credential helper signed in as `reydi-dev` with write access to `reydi-dev/spectiller-demo`. The server uses the saved GitHub credential for GitHub REST API requests. A verified run offers **Create draft PR**. The server checks the recorded results, base revision and patch, then creates a dedicated branch and a draft PR. Retrying the same run reuses its branch and PR. The link is stored in SQLite.
+
 ### Local AI connection
 
 Install the Codex CLI with `codex` on your PATH and sign in with ChatGPT using `codex login`. Check the login with `codex login status` before starting Next.js. The local demo uses Codex App Server with isolated dynamic tools and `gpt-6.2-sol`. This requires a compatible CLI and model access under your ChatGPT plan.
@@ -59,9 +63,7 @@ Run `npm run typecheck` for TypeScript checks and `npm run build` for a producti
 
 ## Roadmap
 
-The first target is one small task completed from the browser through a draft pull request in an owned test repository. Use one local user and one AI provider to prove the complete execution path.
-
-Start with [ATM-14](https://github.com/reydi-dev/spectiller/issues/14) and the [frontend acceptance scenario](docs/first-frontend-task.md). The task is to clear a stale form error after the user edits a rejected GitHub URL. The first milestone is complete when the agent fixes that bug, required checks pass and the browser links to its draft PR.
+The first milestone is complete. SpecTiller fixed the forecast unit conversion in Daybreak, ran the required checks and created [draft PR #1](https://github.com/reydi-dev/spectiller-demo/pull/1). The [frontend scenario](docs/first-frontend-task.md) records the walkthrough. The next step is [ATM-02](https://github.com/reydi-dev/spectiller/issues/2), finding relevant code and tests for a task.
 
 | Milestone | Deliverable |
 | --- | --- |
