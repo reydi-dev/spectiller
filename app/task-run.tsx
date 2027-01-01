@@ -50,7 +50,10 @@ export default function TaskRun({ projectId, taskId, target, onStatus, readOnly 
       const response = await fetch(active ? `${endpoint}?run=${run.id}` : endpoint, {
         method: active ? "DELETE" : "POST",
       })
-      if (!response.ok) throw new Error()
+      if (!response.ok) {
+        setError((await response.json()).error)
+        return
+      }
       if (!active) setRun(await response.json())
     } catch {
       setError("Could not update the run. Reload the page.")

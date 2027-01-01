@@ -1,10 +1,11 @@
 import { execFile } from "node:child_process"
 import { randomUUID } from "node:crypto"
-import { mkdir, mkdtemp, rm } from "node:fs/promises"
+import { lstat, mkdir, mkdtemp, realpath, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import { promisify } from "node:util"
 import { db, type Project } from "./db"
+import { PolicyError } from "./policy-error"
 
 const execute = promisify(execFile)
 
@@ -90,8 +91,27 @@ export async function readSnapshot<T>(project: Project, read: (source: {
   }
 }
 
-export async function checkDiff(id: string, signal: AbortSignal) {
+export async function regularFile(root: string, file: string) {
+  const path = resolve(root, file)
+  // Resolve every parent, including links that point back into the checkout.
+  if (file.split("/").some(part => !part || part === "." || part === "..") ||
+      !path.startsWith(root + "/") || await realpath(path) !== path || !(await lstat(path)).isFile()) {
+    throw new PolicyError("Only regular files inside the workspace may be changed.")
+  }
+  return path
+}
+
+export async function checkDiff(id: string, signal: AbortSignal, expected: string) {
   const directory = workspacePath(id)
+  // Raw NUL-delimited entries avoid quoted path ambiguity. A rename becomes a deletion and an addition.
+  const raw = await git(directory, signal, "diff", "--raw", "-z", "--no-renames", "--no-ext-diff", "HEAD")
+  if (raw) {
+    const [header, path, end] = raw.split("\0")
+    if (!/^:100644 100644 [a-f0-9]+ [a-f0-9]+ M$/.test(header) || path !== expected || end !== "") {
+      throw new PolicyError("The patch must only modify the approved regular file.")
+    }
+    await regularFile(await realpath(directory), expected)
+  }
   await git(directory, signal, "diff", "--check")
   return git(directory, signal, "diff", "--no-ext-diff", "--no-textconv", "HEAD")
 }

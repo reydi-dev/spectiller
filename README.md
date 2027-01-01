@@ -30,7 +30,7 @@ Each project has its own membership. A signed-in user owns the projects they cre
 
 - **Owner** manages members and can perform all project actions.
 - **Contributor** can create tasks, prepare workspaces, approve criteria, run changes and publish draft PRs.
-- **Reviewer** can read tasks, saved reviews, criteria, test results and changes, and follow the PR link.
+- **Reviewer** can read tasks, saved reviews, criteria, test results and changes, follow the PR link and decide protected change requests.
 
 In **Project members**, choose a role and select **Create invitation**. Share the single-use code privately. It expires in 24 hours. The recipient enters the code at sign-in with existing credentials or a new username and password. Reload the project to see the new member. Select **Remove** to revoke access on the next request, including requests from existing sessions. Removal leaves other project memberships and already-started runs intact.
 
@@ -66,6 +66,19 @@ The local database records the model, token counts, revision and review. ChatGPT
 After a task review, answer each question and select **Generate criteria**. For a clear task, generate criteria directly. Edit one criterion per line and select **Approve criteria**. Each draft and approval preserves the original request, questions, answers and indexed commit in SQLite.
 
 Changing the request, reviewing it again or indexing a different commit marks the previous version stale. Review the current task and generate new criteria before approving. The Daybreak demo still runs against its pinned commit.
+
+## Protect shared files
+
+In **Project rules**, the owner can save a repository-relative file such as `src/plugins/axios.ts` or a directory pattern such as `src/ui/**`. Use the same pattern to replace a rule. Explain the effect on users, choose **Infrastructure only** or **Any category**, and select an approval mode. Overlapping rules all apply. Saving or removing a rule creates a new project policy version.
+
+After approving the task criteria, open **Project rules and task scope** in the task card. Prefer a local change. If a shared file must change, select the task category, name the exact file and explain the impact and why a local change is insufficient. A mention in the task description grants no access.
+
+- **Technical review required** sends the request to a different project owner or reviewer. They can approve or reject it in the same card. Refresh the rules to see the decision.
+- **Explicit scope only** lets the owner preauthorize a named change within the approved task revision. The author still has to record the exact path and impact.
+
+The server checks the current task, source revision, policy version, path and reviewer membership. A new review, changed task or policy, or loss of reviewer access makes the old grant stale. The database retains requests and decisions. The runner checks access at start, before editing and after verification. Publication checks it again and compares the workspace with the verified patch.
+
+Rules can be configured for any project. The current runner only edits `app/weather.tsx` on the pinned Daybreak commit. A protected edit requires approved criteria for that exact commit. The runner rejects deletions, renames, symlinks and changes to other tracked files.
 
 ## Run the first task
 

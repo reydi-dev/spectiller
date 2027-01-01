@@ -3,6 +3,8 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { currentUser, roleFor } from "@/lib/access"
 import Members, { type Member } from "../../members"
+import { ProjectRules } from "../../project-rules"
+import { policyFor } from "@/lib/policy"
 import { persian } from "../../persian"
 import { db, Project, Task, Checkout, AiCheck } from "@/lib/db"
 import AiConnection from "../../ai-check"
@@ -58,13 +60,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         })}
         {!tasks.length && <p>{fa ? "هنوز تسکی ثبت نشده است." : "No tasks yet."}</p>}
       </section>
-      {role !== "reviewer" && <div>
-        <CreateForm projectId={id} />
-        <CheckoutForm projectId={id} />
-        {/* SQLite rows have a null prototype. React needs a plain object across this boundary. */}
-        <AiConnection projectId={id} lastCheck={lastCheck && { ...lastCheck }} />
+      <div>
+        {role !== "reviewer" && <>
+          <CreateForm projectId={id} />
+          <CheckoutForm projectId={id} />
+          {/* SQLite rows have a null prototype. React needs a plain object across this boundary. */}
+          <AiConnection projectId={id} lastCheck={lastCheck && { ...lastCheck }} />
+        </>}
+        <ProjectRules projectId={id} policy={policyFor(id)} owner={role === "owner"} />
         {members && <Members projectId={id} members={members.map(member => ({ ...member }))} />}
-      </div>}
+      </div>
     </div>
     {checkouts.length > 0 && <section>
       <h2>{fa ? "فضاهای کاری" : "Workspaces"}</h2>

@@ -148,3 +148,9 @@ body:has(.task-dialog[open]) { overflow: hidden; }
 .sign-in { max-width: 440px; margin: auto; }
 .account { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 header { flex-wrap: wrap; gap: 12px; }
+.card summary { cursor: pointer; font-weight: 600; }
+.rule { padding-block: 12px; border-bottom: 1px solid #dfe5ec; }
+.rule strong { display: block; font-size: 15px; }
+.rule button { width: auto; }
+.card form, .task-actions form { border: 0; padding: 0; margin-top: 16px; }
+.card select, .task-actions select { display: block; width: 100%; padding: 8px; margin-top: 6px; }

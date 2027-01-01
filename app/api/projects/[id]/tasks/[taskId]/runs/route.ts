@@ -1,4 +1,5 @@
 import { authorize } from "@/lib/access"
+import { PolicyError } from "@/lib/policy"
 import { db, type Project, type Task } from "@/lib/db"
 import { publishDraft, PublishError } from "@/lib/publish"
 import { cancelRun, demoRepository, isWeatherTask, startRun } from "@/lib/runs"
@@ -41,7 +42,7 @@ export async function PATCH(request: Request, context: Context) {
   try {
     return Response.json(await publishDraft(target.task, target.project.id, id))
   } catch (error) {
-    const message = error instanceof PublishError ? error.message :
+    const message = error instanceof PublishError || error instanceof PolicyError ? error.message :
       "Could not publish the draft. Check the workspace and GitHub connection, then retry."
     return Response.json({ error: message }, { status: 409 })
   }
@@ -53,9 +54,19 @@ export async function POST(request: Request, context: Context) {
   const target = await lookup(context)
   if (!target) return new Response(null, { status: 404 })
   if (!isWeatherTask(target.task)) return Response.json({ error: "Archived demo task." }, { status: 409 })
-  const id = startRun(target.project, target.task)
+  const id = tryStart(target.project, target.task)
+  if (id instanceof Response) return id
   if (!id) return Response.json({ error: "This task already has an active run." }, { status: 409 })
   return Response.json({ id, status: "queued", checks: [] }, { status: 202 })
+}
+
+function tryStart(project: Project, task: Task) {
+  try {
+    return startRun(project, task)
+  } catch (error) {
+    if (!(error instanceof PolicyError)) throw error
+    return Response.json({ error: error.message }, { status: 409 })
+  }
 }
 
 export async function DELETE(request: Request, context: Context) {

@@ -108,6 +108,38 @@ function initializeSchema(db: DatabaseSync) {
       PRIMARY KEY (project_id, user_id)
     );
     CREATE UNIQUE INDEX IF NOT EXISTS project_owner ON memberships(project_id) WHERE role = 'owner';
+    CREATE TABLE IF NOT EXISTS project_policies (
+      id INTEGER PRIMARY KEY,
+      project_id INTEGER NOT NULL REFERENCES projects(id),
+      author_id INTEGER NOT NULL REFERENCES users(id),
+      rules TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS policies_project ON project_policies(project_id, id);
+    CREATE TABLE IF NOT EXISTS protected_changes (
+      id INTEGER PRIMARY KEY,
+      project_id INTEGER NOT NULL REFERENCES projects(id),
+      task_id INTEGER NOT NULL REFERENCES tasks(id),
+      spec_id INTEGER NOT NULL REFERENCES task_specs(id),
+      policy_id INTEGER NOT NULL REFERENCES project_policies(id),
+      path TEXT NOT NULL,
+      category TEXT NOT NULL CHECK(category IN ('feature','infrastructure')),
+      impact TEXT NOT NULL,
+      author_id INTEGER NOT NULL REFERENCES users(id),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS changes_task ON protected_changes(task_id, path, id);
+    CREATE TABLE IF NOT EXISTS change_decisions (
+      change_id INTEGER PRIMARY KEY REFERENCES protected_changes(id),
+      reviewer_id INTEGER NOT NULL REFERENCES users(id),
+      approved INTEGER NOT NULL CHECK(approved IN (0,1)),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE TABLE IF NOT EXISTS run_permissions (
+      run_id TEXT PRIMARY KEY REFERENCES runs(id),
+      policy_id INTEGER NOT NULL,
+      change_id INTEGER REFERENCES protected_changes(id)
+    );
     CREATE TABLE IF NOT EXISTS invitations (
       token_hash TEXT PRIMARY KEY,
       project_id INTEGER REFERENCES projects(id),

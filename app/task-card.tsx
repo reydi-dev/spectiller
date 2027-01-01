@@ -7,6 +7,7 @@ import TaskAnalysis from "./task-analysis"
 import TaskReview from "./task-review"
 import TaskRun from "./task-run"
 import TaskTranslation from "./task-translation"
+import { TaskScope } from "./project-rules"
 import type { lastReview } from "@/lib/review"
 import type { getSpec } from "@/lib/spec"
 
@@ -66,6 +67,7 @@ export default function TaskCard({ task, projectId, target, archived, initialSta
           {!readOnly && <TaskTranslation projectId={projectId} taskId={task.id} />}
           <TaskAnalysis projectId={projectId} taskId={task.id} readOnly={readOnly} />
           <TaskReview projectId={projectId} taskId={task.id} previous={details.review} spec={details.spec} readOnly={readOnly} />
+          <TaskScope projectId={projectId} taskId={task.id} />
           {target && <TaskRun projectId={projectId} taskId={task.id} target={target} onStatus={setStatus} readOnly={readOnly} />}
           {archived && <small>{t("Previous demo · Archived")}</small>}
         </div>}

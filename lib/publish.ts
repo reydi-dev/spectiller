@@ -1,8 +1,8 @@
 import { execFile } from "node:child_process"
-import { readFile } from "node:fs/promises"
-import { join } from "node:path"
+import { readFile, realpath } from "node:fs/promises"
+import { verifyPermission } from "./policy"
 import { promisify } from "node:util"
-import { checkDiff, workspacePath } from "./checkout"
+import { checkDiff, regularFile, workspacePath } from "./checkout"
 import { requiredChecks } from "./checks"
 import { db, type Task } from "./db"
 import { demoCommit, demoFile, demoRepository } from "./runs"
@@ -70,11 +70,14 @@ export async function publishDraft(task: Task, projectId: number, id: string): P
   if (saved) return saved
 
   const directory = workspacePath(run.checkout_id)
-  const content = await readFile(join(directory, demoFile), "utf8")
+  const verify = () => verifyPermission(id, projectId, task, demoFile, run.base_commit)
+  verify()
+  const file = await regularFile(await realpath(directory), demoFile)
+  const content = await readFile(file, "utf8")
     .catch(() => { throw new PublishError("The verified file is missing from this workspace.") })
   const { stdout: head } = await execute("git", ["rev-parse", "HEAD"], { cwd: directory })
     .catch(() => { throw new PublishError("Could not read the workspace Git revision.") })
-  const diff = await checkDiff(run.checkout_id, AbortSignal.timeout(5000))
+  const diff = await checkDiff(run.checkout_id, AbortSignal.timeout(5000), demoFile)
     .catch(() => { throw new PublishError("Git could not verify the workspace diff.") })
   if (head.trim() !== run.base_commit || diff !== run.diff) {
     throw new PublishError("The workspace has changed. Run the task again before publishing.")
@@ -95,6 +98,7 @@ export async function publishDraft(task: Task, projectId: number, id: string): P
     if (repository.default_branch !== run.branch || base.commit.sha !== run.base_commit) {
       throw new PublishError("The default branch has moved. Verify a fresh run before publishing.")
     }
+    verify()
     const tree = await github(`${root}/git/trees`, {
       base_tree: base.commit.commit.tree.sha,
       tree: [{ path: demoFile, mode: "100644", type: "blob", content }],
@@ -111,11 +115,13 @@ export async function publishDraft(task: Task, projectId: number, id: string): P
       const commit = await github(`${root}/git/commits`, {
         message: task.title, tree: tree.sha, parents: [run.base_commit],
       })
+      verify()
       await github(`${root}/git/refs`, { ref: `refs/heads/${branch}`, sha: commit.sha })
     }
     const summary = run.diff.includes("+          <b>{format(temperature)}</b>")
       ? "Use the current temperature formatter for each forecast value so switching units converts and rounds all three days."
       : `Update \`${demoFile}\` for the verified Daybreak task.`
+    verify()
     pull = await github(`${root}/pulls`, {
       title: task.title, head: branch, base: run.branch, draft: true,
       body: [
