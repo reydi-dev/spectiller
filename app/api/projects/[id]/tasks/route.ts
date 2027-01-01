@@ -1,3 +1,4 @@
+import { authorize } from "@/lib/access"
 import { db } from "@/lib/db"
 
 type Context = { params: Promise<{ id: string }> }
@@ -11,13 +12,17 @@ function missingProject() {
   return Response.json({ error: "Project not found." }, { status: 404 })
 }
 
-export async function GET(_: Request, context: Context) {
+export async function GET(request: Request, context: Context) {
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const id = await projectId(context)
   if (!id) return missingProject()
   return Response.json(db.prepare("SELECT * FROM tasks WHERE project_id = ? ORDER BY id DESC").all(id))
 }
 
 export async function POST(request: Request, context: Context) {
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const id = await projectId(context)
   if (!id) return missingProject()
   const input = await request.json().catch(() => null)

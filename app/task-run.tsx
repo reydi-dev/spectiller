@@ -5,7 +5,8 @@ import { useLanguage } from "./language"
 import { useEffect, useState } from "react"
 import type { Run } from "@/lib/db"
 
-export default function TaskRun({ projectId, taskId, target, onStatus }: {
+export default function TaskRun({ projectId, taskId, target, onStatus, readOnly }: {
+  readOnly: boolean
   projectId: number; taskId: number; target: string; onStatus: (status: Run["status"]) => void
 }) {
   const endpoint = `/api/projects/${projectId}/tasks/${taskId}/runs`
@@ -76,7 +77,7 @@ export default function TaskRun({ projectId, taskId, target, onStatus }: {
 
   return <>
     <small><bdi dir="ltr">Daybreak · {target}</bdi></small>
-    <button disabled={pending || publishing} onClick={submit}>{active ? t("Cancel") : t("Start")}</button>
+    {!readOnly && <button disabled={pending || publishing} onClick={submit}>{active ? t("Cancel") : t("Start")}</button>}
     {error && <p role="alert">{t(error)}</p>}
     {run && <>
       <p role="status">{t(run.status)} · <bdi dir="ltr">{run.model ?? "Codex"}</bdi> · {run.total_tokens ?? 0} {t("tokens")}</p>
@@ -95,7 +96,7 @@ export default function TaskRun({ projectId, taskId, target, onStatus }: {
       {run.status === "completed" && !run.checks.length && <p>{t("Checks were not recorded for this run.")}</p>}
       {run.diff && <details><summary>{t("View changes")}</summary><pre>{run.diff}</pre></details>}
       {run.pr_url ? <p><a href={run.pr_url}>{t("Open pull request on GitHub ↗")}</a></p> :
-        run.status === "completed" && run.checks.length > 0 && run.checks.every(c => c.status === "passed") &&
+        !readOnly && run.status === "completed" && run.checks.length > 0 && run.checks.every(c => c.status === "passed") &&
         <button disabled={publishing} onClick={publish}>
           {publishing ? t("Publishing…") : t("Create draft PR")}
         </button>}

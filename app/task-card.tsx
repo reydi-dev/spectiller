@@ -12,7 +12,8 @@ import type { getSpec } from "@/lib/spec"
 
 type Details = { review: ReturnType<typeof lastReview>; spec: ReturnType<typeof getSpec> }
 
-export default function TaskCard({ task, projectId, target, archived, initialStatus }: {
+export default function TaskCard({ task, projectId, target, archived, initialStatus, readOnly }: {
+  readOnly: boolean
   task: Task
   projectId: number
   target?: string
@@ -62,10 +63,10 @@ export default function TaskCard({ task, projectId, target, archived, initialSta
         {!details && !error && <p role="status">{t("Loading…")}</p>}
         {/* Keep visited forms mounted so closing the dialog preserves unsaved edits. */}
         {details && <div className="task-actions">
-          <TaskTranslation projectId={projectId} taskId={task.id} />
-          <TaskAnalysis projectId={projectId} taskId={task.id} />
-          <TaskReview projectId={projectId} taskId={task.id} previous={details.review} spec={details.spec} />
-          {target && <TaskRun projectId={projectId} taskId={task.id} target={target} onStatus={setStatus} />}
+          {!readOnly && <TaskTranslation projectId={projectId} taskId={task.id} />}
+          <TaskAnalysis projectId={projectId} taskId={task.id} readOnly={readOnly} />
+          <TaskReview projectId={projectId} taskId={task.id} previous={details.review} spec={details.spec} readOnly={readOnly} />
+          {target && <TaskRun projectId={projectId} taskId={task.id} target={target} onStatus={setStatus} readOnly={readOnly} />}
           {archived && <small>{t("Previous demo · Archived")}</small>}
         </div>}
       </div>

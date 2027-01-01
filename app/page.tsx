@@ -1,12 +1,17 @@
 import { cookies } from "next/headers"
 import Link from "next/link"
-import { db, Project } from "@/lib/db"
+import { redirect } from "next/navigation"
+import { currentUser, projectsFor, type Role } from "@/lib/access"
+import type { Project } from "@/lib/db"
+import { persian } from "./persian"
 import CreateForm from "./create-form"
 
 export const dynamic = "force-dynamic"
 
 export default async function Projects() {
-  const projects = db.prepare("SELECT * FROM projects ORDER BY id DESC").all() as Project[]
+  const user = await currentUser()
+  if (!user) redirect("/sign-in")
+  const projects = projectsFor(user) as (Project & { role: Role })[]
   const fa = (await cookies()).get("language")?.value === "fa"
   return <>
     <h1>{fa ? "پروژه‌ها" : "Projects"}</h1>
@@ -15,6 +20,7 @@ export default async function Projects() {
         {projects.map(project => (
           <Link className="card" href={`/projects/${project.id}`} key={project.id}>
             <strong>{project.name}</strong>
+            <small>{fa ? persian[project.role] : project.role}</small>
             <small dir="ltr">{project.repository.replace("https://github.com/", "")} · {project.branch}</small>
           </Link>
         ))}

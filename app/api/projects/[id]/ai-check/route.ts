@@ -1,12 +1,11 @@
+import { authorize } from "@/lib/access"
 import { randomUUID } from "node:crypto"
 import { runCodex } from "@/lib/codex"
 import { db } from "@/lib/db"
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const origin = request.headers.get("origin")
-  if (origin && origin !== `http://${request.headers.get("host")}`) {
-    return Response.json({ error: "Use the local project page." }, { status: 403 })
-  }
+  const denied = await authorize(request, Number((await params).id))
+  if (denied) return denied
   const id = Number((await params).id)
   if (!Number.isSafeInteger(id) || !db.prepare("SELECT id FROM projects WHERE id = ?").get(id)) {
     return Response.json({ error: "Project not found." }, { status: 404 })

@@ -12,7 +12,7 @@ export function useLanguage() {
   return { fa, t: (text: string) => fa ? persian[text] ?? text : text }
 }
 
-export function LanguageProvider({ fa, children }: { fa: boolean; children: React.ReactNode }) {
+export function LanguageProvider({ fa, username, children }: { fa: boolean; username?: string; children: React.ReactNode }) {
   const router = useRouter()
   function switchLanguage() {
     document.cookie = `language=${fa ? "en" : "fa"}; Path=/; Max-Age=31536000; SameSite=Lax`
@@ -21,6 +21,13 @@ export function LanguageProvider({ fa, children }: { fa: boolean; children: Reac
   return <Language.Provider value={fa}>
     <header>
       <Link href="/" dir="ltr"><i aria-hidden="true">✓</i> SpecTiller</Link>
+      {username && <div className="account">
+        <bdi>{username}</bdi>
+        <button className="language" onClick={async () => {
+          const response = await fetch("/api/session", { method: "DELETE" })
+          if (response.ok) location.replace("/sign-in")
+        }}>{fa ? "خروج" : "Sign out"}</button>
+      </div>}
       <button className="language" lang={fa ? "en" : "fa"} onClick={switchLanguage}>
         {fa ? "English" : "فارسی"}
       </button>

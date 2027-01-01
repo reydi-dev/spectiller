@@ -1,11 +1,12 @@
+import { authorize } from "@/lib/access"
 import { runCodex } from "@/lib/codex"
 import { db, type Task } from "@/lib/db"
 import { lastReview } from "@/lib/review"
 import { getSpec } from "@/lib/spec"
 
 export async function POST(request: Request, context: { params: Promise<{ id: string; taskId: string }> }) {
-  const origin = request.headers.get("origin")
-  if (origin && origin !== `http://${request.headers.get("host")}`) return new Response(null, { status: 403 })
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const { id, taskId } = await context.params
   const task = db.prepare("SELECT * FROM tasks WHERE id = ? AND project_id = ?")
     .get(Number(taskId), Number(id)) as Task | undefined

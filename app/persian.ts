@@ -1,4 +1,9 @@
 export const persian: Record<string, string> = {
+  owner: "مالک",
+  contributor: "مشارکت‌کننده",
+  reviewer: "بازبین",
+  "Sign in required.": "لطفاً دوباره وارد شوید.",
+  "Access denied.": "دسترسی ندارید.",
   "Close": "بستن",
   "Archived": "بایگانی‌شده",
   "Loading…": "در حال بارگذاری…",

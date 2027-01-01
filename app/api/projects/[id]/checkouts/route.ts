@@ -1,8 +1,11 @@
+import { authorize } from "@/lib/access"
 import { prepareCheckout } from "@/lib/checkout"
 import { db, type Project } from "@/lib/db"
 import { verifyRepository } from "@/lib/github"
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const denied = await authorize(request, Number((await params).id))
+  if (denied) return denied
   const id = Number((await params).id)
   const project = Number.isSafeInteger(id)
     ? db.prepare("SELECT * FROM projects WHERE id = ?").get(id) as Project | undefined

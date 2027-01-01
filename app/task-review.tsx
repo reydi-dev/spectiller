@@ -9,7 +9,8 @@ import type { lastReview } from "@/lib/review"
 
 type Report = ReturnType<typeof lastReview>
 
-export default function TaskReview({ projectId, taskId, previous, spec }: {
+export default function TaskReview({ projectId, taskId, previous, spec, readOnly }: {
+  readOnly: boolean
   projectId: number; taskId: number; previous: Report; spec: ReturnType<typeof getSpec>
 }) {
   const { t, fa } = useLanguage()
@@ -33,7 +34,7 @@ export default function TaskReview({ projectId, taskId, previous, spec }: {
   }
 
   return <section aria-label="Task review">
-    <button disabled={pending} onClick={review}>{pending ? t("Reviewing…") : t("Review task")}</button>
+    {!readOnly && <button disabled={pending} onClick={review}>{pending ? t("Reviewing…") : t("Review task")}</button>}
     {error && <p role="alert">{t(error)}</p>}
     {report && <details open>
       <summary>{t("Review")} · <bdi dir="ltr">{report.revision.slice(0, 7)}</bdi></summary>
@@ -50,7 +51,14 @@ export default function TaskReview({ projectId, taskId, previous, spec }: {
           </div>)}
         </div>)}
       {report.review.missing.map((entry, index) => <div key={index}>{t("Missing evidence")} · {t(entry)}</div>)}
-      <TaskSpec key={report.id} projectId={projectId} taskId={taskId} review={report} initial={spec} />
+      {readOnly ? <section>
+        {report.review.questions.map(({ text }, i) => <p key={i}>{text}</p>)}
+        {spec && <>
+          <h3>{t("Version")} {spec.id} · {t(spec.stale ? "Stale" : spec.approved ? "Approved" : "Draft")}</h3>
+          {spec.answers.map(({ answer }, i) => <p key={i}>{answer}</p>)}
+          <ul>{spec.criteria.map((line, i) => <li key={i}>{line}</li>)}</ul>
+        </>}
+      </section> : <TaskSpec key={report.id} projectId={projectId} taskId={taskId} review={report} initial={spec} />}
       {report.model && <small><bdi dir="ltr">{report.model}</bdi> · {report.totalTokens} {t("tokens")} · {
         report.costUsd === null ? t("Subscription cost unavailable") : `$${report.costUsd}`
       }</small>}

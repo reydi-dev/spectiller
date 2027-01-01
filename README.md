@@ -4,7 +4,7 @@
 
 SpecTiller is building AI-powered software development automation. The product vision is to understand a codebase, refine requirements, plan implementation, write code, run tests and deliver pull requests ready for human review.
 
-The current release is a single-user local demo for creating projects, verifying public GitHub repositories, tracking tasks and running the first frontend fix with Codex.
+The current release is a local demo with project membership, public GitHub repository verification, task tracking and a first frontend fix with Codex.
 
 ## Run locally
 
@@ -14,12 +14,27 @@ From the repository root, run:
 
 ```sh
 npm ci
+npm run setup-owner
 npm run dev
 ```
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Stop the server with Ctrl+C and restart it with `npm run dev`.
 
-The app creates `data/tasks.sqlite` on first use. Keep the data directory to retain projects and tasks. Git ignores the database and local environment files. The app binds to loopback and assumes a single trusted user.
+The app creates `data/tasks.sqlite` on first use. Keep the data directory to retain projects and tasks. Git ignores the database and local environment files. The app binds to loopback and uses the local operator's Codex and GitHub credentials. Use only with trusted participants.
+
+## First sign-in and project access
+
+Run `npm run setup-owner` once before the first sign-in. Enter the printed code, a username and a password of at least 12 characters. The code expires after 15 minutes. Rerunning setup before registration replaces the code. The first owner receives all existing projects with their tasks and run history. On subsequent starts, run only `npm run dev` and sign in without a code.
+
+Each project has its own membership. A signed-in user owns the projects they create.
+
+- **Owner** manages members and can perform all project actions.
+- **Contributor** can create tasks, prepare workspaces, approve criteria, run changes and publish draft PRs.
+- **Reviewer** can read tasks, saved reviews, criteria, test results and changes, and follow the PR link.
+
+In **Project members**, choose a role and select **Create invitation**. Share the single-use code privately. It expires in 24 hours. The recipient enters the code at sign-in with existing credentials or a new username and password. Reload the project to see the new member. Select **Remove** to revoke access on the next request, including requests from existing sessions. Removal leaves other project memberships and already-started runs intact.
+
+Sessions expire after 12 hours. Sign out to end the current session early. Use separate browser profiles to test membership locally.
 
 ## Language
 
@@ -57,6 +72,8 @@ Changing the request, reviewing it again or indexing a different commit marks th
 Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to `https://github.com/reydi-dev/spectiller-demo`. Create the task with the documented title and description, then select **Start**. Each run creates a fresh checkout at the pinned demo commit. The target is Daybreak, a standalone weather dashboard. Codex receives the task text and can read and edit only app/weather.tsx and inspect the Git diff.
 
 Use **Cancel** to stop a run. The server allows one active run per task, a four-minute deadline, a 60-second Codex timeout and five tool calls. It stops when reported usage reaches 12,000 tokens. Usage arrives after model responses, so the final count can exceed the threshold. Keep the local server running during the task.
+
+See [Preventing duplicate task runs](docs/run-safety.md) for the demo, database checks and planned retry protection.
 
 Open **View changes** to inspect the patch. SpecTiller runs `git diff --check`, installs the locked dependencies with lifecycle scripts disabled, runs TypeScript and starts a temporary Daybreak server on port 3139 for the Chrome forecast check. Keep that port free and install Google Chrome. Each required check has a 45-second limit. The report retains exit codes and the last 4,000 characters of output per check. Completion requires all checks to pass and the verified diff to match the original patch.
 

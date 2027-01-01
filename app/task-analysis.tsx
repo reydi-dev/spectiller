@@ -7,7 +7,7 @@ import type { analyzeTask } from "@/lib/analysis"
 
 type Report = ReturnType<typeof analyzeTask>
 
-export default function TaskAnalysis({ projectId, taskId }: { projectId: number; taskId: number }) {
+export default function TaskAnalysis({ projectId, taskId, readOnly }: { projectId: number; taskId: number; readOnly: boolean }) {
   const { t, fa } = useLanguage()
   const [depth, setDepth] = useState("focused")
   const [report, setReport] = useState<Report>()
@@ -51,7 +51,7 @@ export default function TaskAnalysis({ projectId, taskId }: { projectId: number;
       </select>
     </label>
     <button disabled={pending} onClick={() => analyze(false)}>{t("Analyze indexed files")}</button>
-    <button disabled={pending} onClick={() => analyze(true)}>{pending ? t("Working…") : t("Refresh and analyze")}</button>
+    {!readOnly && <button disabled={pending} onClick={() => analyze(true)}>{pending ? t("Working…") : t("Refresh and analyze")}</button>}
     {message && <p role="status">{t(message)}</p>}
     {report && <>
       <small dir="ltr">{report.branch} · {report.revision}</small>

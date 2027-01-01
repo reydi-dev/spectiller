@@ -1,3 +1,4 @@
+import { authorize } from "@/lib/access"
 import { db, type Project, type Task } from "@/lib/db"
 import { publishDraft, PublishError } from "@/lib/publish"
 import { cancelRun, demoRepository, isWeatherTask, startRun } from "@/lib/runs"
@@ -13,12 +14,9 @@ async function lookup({ params }: Context) {
   return project && task ? { project, task } : null
 }
 
-function localRequest(request: Request) {
-  const origin = request.headers.get("origin")
-  return !origin || origin === `http://${request.headers.get("host")}`
-}
-
-export async function GET(_: Request, context: Context) {
+export async function GET(request: Request, context: Context) {
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const target = await lookup(context)
   if (!target) return new Response(null, { status: 404 })
   const run = db.prepare(`
@@ -35,7 +33,8 @@ export async function GET(_: Request, context: Context) {
 }
 
 export async function PATCH(request: Request, context: Context) {
-  if (!localRequest(request)) return new Response(null, { status: 403 })
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const target = await lookup(context)
   const id = new URL(request.url).searchParams.get("run")
   if (!target || !id || !isWeatherTask(target.task)) return new Response(null, { status: 404 })
@@ -49,7 +48,8 @@ export async function PATCH(request: Request, context: Context) {
 }
 
 export async function POST(request: Request, context: Context) {
-  if (!localRequest(request)) return new Response(null, { status: 403 })
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const target = await lookup(context)
   if (!target) return new Response(null, { status: 404 })
   if (!isWeatherTask(target.task)) return Response.json({ error: "Archived demo task." }, { status: 409 })
@@ -59,7 +59,8 @@ export async function POST(request: Request, context: Context) {
 }
 
 export async function DELETE(request: Request, context: Context) {
-  if (!localRequest(request)) return new Response(null, { status: 403 })
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const target = await lookup(context)
   const id = new URL(request.url).searchParams.get("run")
   if (!target || !id || !db.prepare("SELECT id FROM runs WHERE id = ? AND task_id = ?")

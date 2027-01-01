@@ -91,6 +91,29 @@ function initializeSchema(db: DatabaseSync) {
       approved INTEGER NOT NULL CHECK(approved IN (0, 1))
     );
     CREATE INDEX IF NOT EXISTS specs_task ON task_specs(task_id, id);
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY,
+      username TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS sessions (
+      token_hash TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      expires INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS memberships (
+      project_id INTEGER NOT NULL REFERENCES projects(id),
+      user_id INTEGER NOT NULL REFERENCES users(id),
+      role TEXT NOT NULL CHECK(role IN ('owner','contributor','reviewer')),
+      PRIMARY KEY (project_id, user_id)
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS project_owner ON memberships(project_id) WHERE role = 'owner';
+    CREATE TABLE IF NOT EXISTS invitations (
+      token_hash TEXT PRIMARY KEY,
+      project_id INTEGER REFERENCES projects(id),
+      role TEXT NOT NULL CHECK(role IN ('owner','contributor','reviewer')),
+      expires INTEGER NOT NULL
+    );
   `)
 }
 
@@ -100,6 +123,19 @@ mkdirSync("data", { recursive: true })
 export const db = local.taskDatabase ??= new DatabaseSync("data/tasks.sqlite")
 // New tables must also be initialized when development reloads reuse the connection.
 initializeSchema(db)
+
+// Keep first-owner migration and invitation redemption atomic across connections.
+export function transaction<T>(work: () => T): T {
+  db.exec("BEGIN IMMEDIATE")
+  try {
+    const result = work()
+    db.exec("COMMIT")
+    return result
+  } catch (error) {
+    db.exec("ROLLBACK")
+    throw error
+  }
+}
 
 export type Project = { id: number; name: string; repository: string; branch: string }
 export type Task = { id: number; title: string; description: string }

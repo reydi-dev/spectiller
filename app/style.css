@@ -144,3 +144,7 @@ body:has(.task-dialog[open]) { overflow: hidden; }
   .columns { grid-template-columns: 1fr; }
   form { grid-row: 1; }
 }
+
+.sign-in { max-width: 440px; margin: auto; }
+.account { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+header { flex-wrap: wrap; gap: 12px; }

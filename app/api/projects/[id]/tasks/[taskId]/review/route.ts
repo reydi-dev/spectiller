@@ -1,3 +1,4 @@
+import { authorize } from "@/lib/access"
 import { db, type Project, type Task } from "@/lib/db"
 import { lastReview, reviewTask } from "@/lib/review"
 import { getSpec } from "@/lib/spec"
@@ -13,6 +14,8 @@ async function target(context: Context) {
 }
 
 export async function GET(request: Request, context: Context) {
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const match = await target(context)
   if (!match) return new Response(null, { status: 404 })
   const review = lastReview(match.task.id)
@@ -23,10 +26,8 @@ export async function GET(request: Request, context: Context) {
 }
 
 export async function POST(request: Request, context: Context) {
-  const origin = request.headers.get("origin")
-  if (origin && origin !== `http://${request.headers.get("host")}`) {
-    return Response.json({ error: "Use the local project page." }, { status: 403 })
-  }
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const match = await target(context)
   if (!match) return Response.json({ error: "Task not found." }, { status: 404 })
   try {

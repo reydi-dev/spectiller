@@ -1,3 +1,4 @@
+import { authorize } from "@/lib/access"
 import { analyzeTask, getIndex, refreshIndex } from "@/lib/analysis"
 import { db, type Project, type Task } from "@/lib/db"
 import { verifyRepository } from "@/lib/github"
@@ -11,6 +12,8 @@ async function findProject(context: Context) {
 }
 
 export async function GET(request: Request, context: Context) {
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const project = await findProject(context)
   const params = new URL(request.url).searchParams
   const task = project && db.prepare("SELECT * FROM tasks WHERE id = ? AND project_id = ?")
@@ -22,10 +25,8 @@ export async function GET(request: Request, context: Context) {
 }
 
 export async function POST(request: Request, context: Context) {
-  const origin = request.headers.get("origin")
-  if (origin && origin !== `http://${request.headers.get("host")}`) {
-    return Response.json({ error: "Use the local project page." }, { status: 403 })
-  }
+  const denied = await authorize(request, Number((await context.params).id))
+  if (denied) return denied
   const project = await findProject(context)
   if (!project) return Response.json({ error: "Project not found." }, { status: 404 })
   const verified = await verifyRepository(project.repository)
