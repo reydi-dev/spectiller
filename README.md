@@ -130,7 +130,7 @@ The first milestone is complete. SpecTiller fixed the forecast unit conversion i
 | 01 · First task to pull request | Fixed-commit checkout, one provider, bounded coding-agent execution, required checks and a draft PR |
 | 02 · Codebase understanding and planning | Focused or deep analysis, targeted questions, versioned acceptance criteria, project rules for protected changes and an approved implementation plan |
 | 03 · Controlled and recoverable execution | Estimates, actual usage, configurable budgets, persistent jobs, cancellation and restart recovery |
-| 04 · Correction and review loop | Bounded test repair, reviewer-requested corrections on the same PR and handling of base-branch changes |
+| 04 · Correction and review loop | [Verification results and evidence per acceptance criterion](https://github.com/reydi-dev/spectiller/issues/25), bounded test repair, reviewer-requested corrections on the same PR and handling of base-branch changes |
 | 05 · Team pilot readiness | Sign-in, project membership, selected private repositories and a second provider. An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results. |
 | 06 · Product design and usability | Validate the task list, board and task-to-PR workflow with a task owner and reviewer in both languages |
 | 07 · Company pilot and product evaluation | A measured trial with the founder's software team using representative tasks |

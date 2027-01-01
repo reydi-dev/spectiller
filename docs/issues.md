@@ -7,7 +7,7 @@ The [GitHub issues](https://github.com/reydi-dev/spectiller/issues) and [milesto
 | 01 · First task to pull request | Complete one small bug fix from the browser in an owned test repository with one local user and one AI provider. A dedicated branch, passing required checks and a draft PR are the exit criteria. | [ATM-14](https://github.com/reydi-dev/spectiller/issues/14), [ATM-01](https://github.com/reydi-dev/spectiller/issues/1), [ATM-03](https://github.com/reydi-dev/spectiller/issues/3), [ATM-10](https://github.com/reydi-dev/spectiller/issues/10), [ATM-11](https://github.com/reydi-dev/spectiller/issues/11), [ATM-12](https://github.com/reydi-dev/spectiller/issues/12) |
 | 02 · Codebase understanding and planning | Use code evidence, targeted questions and approved acceptance criteria to produce a reviewable implementation plan. | [ATM-02](https://github.com/reydi-dev/spectiller/issues/2), [ATM-04](https://github.com/reydi-dev/spectiller/issues/4), [ATM-05](https://github.com/reydi-dev/spectiller/issues/5), [ATM-21](https://github.com/reydi-dev/spectiller/issues/21), [ATM-15](https://github.com/reydi-dev/spectiller/issues/15) |
 | 03 · Controlled and recoverable execution | Show estimates and actual usage, enforce run limits and recover or cancel long-running work reliably. | [ATM-08](https://github.com/reydi-dev/spectiller/issues/8), [ATM-09](https://github.com/reydi-dev/spectiller/issues/9), [ATM-16](https://github.com/reydi-dev/spectiller/issues/16) |
-| 04 · Correction and review loop | Repair failed checks, act on reviewer feedback and handle a moving base branch on the same pull request. | [ATM-17](https://github.com/reydi-dev/spectiller/issues/17), [ATM-18](https://github.com/reydi-dev/spectiller/issues/18), [ATM-19](https://github.com/reydi-dev/spectiller/issues/19) |
+| 04 · Correction and review loop | Record evidence per criterion, repair failed checks, act on reviewer feedback and handle a moving base branch on the same pull request. | [ATM-17](https://github.com/reydi-dev/spectiller/issues/17), [ATM-18](https://github.com/reydi-dev/spectiller/issues/18), [ATM-19](https://github.com/reydi-dev/spectiller/issues/19), [ATM-25](https://github.com/reydi-dev/spectiller/issues/25) |
 | 05 · Team pilot readiness | Support project membership, selected private repositories and a second AI provider for a company-team pilot. An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results. | [ATM-06](https://github.com/reydi-dev/spectiller/issues/6), [ATM-07](https://github.com/reydi-dev/spectiller/issues/7), [ATM-20](https://github.com/reydi-dev/spectiller/issues/20) |
 | 06 · Product design and usability | Validate the task list, board and task-to-PR workflow with a task owner and reviewer in both languages | [ATM-22](https://github.com/reydi-dev/spectiller/issues/22), [ATM-23](https://github.com/reydi-dev/spectiller/issues/23), [ATM-24](https://github.com/reydi-dev/spectiller/issues/24) |
 | 07 · Company pilot and product evaluation | Evaluate a representative task sample with the founder’s team, recording human effort, quality, rework and cost against its current workflow. | [ATM-13](https://github.com/reydi-dev/spectiller/issues/13) |
@@ -246,6 +246,22 @@ Return check failures to the coding agent for bounded correction attempts and re
 - [ ] Exhausted limits or an unresolvable failure stop with a useful report.
 - [ ] Scope expansion requires renewed approval.
 
+## ATM-25 Record verification results and evidence for each acceptance criterion
+
+**Milestone** · 04 · Correction and review loop
+
+**Depends on** · [ATM-15](https://github.com/reydi-dev/spectiller/issues/15), [ATM-11](https://github.com/reydi-dev/spectiller/issues/11), [ATM-17](https://github.com/reydi-dev/spectiller/issues/17)
+
+Show reviewers which requirements have been verified and which still need a decision.
+
+**Acceptance checks**
+
+- [ ] Link each criterion to its exact specification, plan and run. Show passed, failed or unverified with the verification method and evidence.
+- [ ] Attach the relevant automated check, output or artifact. A passing suite alone cannot mark unrelated criteria as passed.
+- [ ] Allow an authorized reviewer to record manual evidence with their identity and timestamp. Keep unverified criteria visible in the PR summary.
+- [ ] Preserve prior results across retries and corrections. A changed criterion or scope requires fresh evidence.
+- [ ] Demonstrate two automated passes and one outstanding mobile check, then record the manual result.
+
 ## ATM-18 Apply reviewer feedback to the same pull request
 
 **Milestone** · 04 · Correction and review loop
@@ -355,7 +371,7 @@ Make the next action clear to a task owner with no coding background.
 
 **Milestone** · 06 · Product design and usability
 
-**Depends on** · [ATM-23](https://github.com/reydi-dev/spectiller/issues/23)
+**Depends on** · [ATM-23](https://github.com/reydi-dev/spectiller/issues/23), [ATM-25](https://github.com/reydi-dev/spectiller/issues/25)
 
 Run a rehearsal with a task owner and reviewer on an authorized private test repository.
 
