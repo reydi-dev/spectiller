@@ -6,7 +6,7 @@ The [GitHub issues](https://github.com/reydi-dev/spectiller/issues) and [milesto
 | --- | --- | --- |
 | 01 · First task to pull request | Complete one small bug fix from the browser in an owned test repository with one local user and one AI provider. A dedicated branch, passing required checks and a draft PR are the exit criteria. | [ATM-14](https://github.com/reydi-dev/spectiller/issues/14), [ATM-01](https://github.com/reydi-dev/spectiller/issues/1), [ATM-03](https://github.com/reydi-dev/spectiller/issues/3), [ATM-10](https://github.com/reydi-dev/spectiller/issues/10), [ATM-11](https://github.com/reydi-dev/spectiller/issues/11), [ATM-12](https://github.com/reydi-dev/spectiller/issues/12) |
 | 02 · Codebase understanding and planning | Use code evidence, targeted questions and approved acceptance criteria to produce a reviewable implementation plan. | [ATM-02](https://github.com/reydi-dev/spectiller/issues/2), [ATM-04](https://github.com/reydi-dev/spectiller/issues/4), [ATM-05](https://github.com/reydi-dev/spectiller/issues/5), [ATM-21](https://github.com/reydi-dev/spectiller/issues/21), [ATM-15](https://github.com/reydi-dev/spectiller/issues/15) |
-| 03 · Controlled and recoverable execution | Show estimates and actual usage, enforce run limits and recover or cancel long-running work reliably. | [ATM-08](https://github.com/reydi-dev/spectiller/issues/8), [ATM-09](https://github.com/reydi-dev/spectiller/issues/9), [ATM-16](https://github.com/reydi-dev/spectiller/issues/16) |
+| 03 · Controlled and recoverable execution | Show estimates and actual usage, enforce run and task budgets and recover or cancel long-running work reliably. | [ATM-08](https://github.com/reydi-dev/spectiller/issues/8), [ATM-09](https://github.com/reydi-dev/spectiller/issues/9), [ATM-16](https://github.com/reydi-dev/spectiller/issues/16), [ATM-26](https://github.com/reydi-dev/spectiller/issues/26) |
 | 04 · Correction and review loop | Record evidence per criterion, repair failed checks, act on reviewer feedback and handle a moving base branch on the same pull request. | [ATM-17](https://github.com/reydi-dev/spectiller/issues/17), [ATM-18](https://github.com/reydi-dev/spectiller/issues/18), [ATM-19](https://github.com/reydi-dev/spectiller/issues/19), [ATM-25](https://github.com/reydi-dev/spectiller/issues/25) |
 | 05 · Team pilot readiness | Support project membership, selected private repositories and a second AI provider for a company-team pilot. An authorized team member starts a frontend task in the browser on a private test repository. A reviewer can open the linked draft PR and inspect the test results. | [ATM-06](https://github.com/reydi-dev/spectiller/issues/6), [ATM-07](https://github.com/reydi-dev/spectiller/issues/7), [ATM-20](https://github.com/reydi-dev/spectiller/issues/20) |
 | 06 · Product design and usability | Validate the task list, board and task-to-PR workflow with a task owner and reviewer in both languages | [ATM-22](https://github.com/reydi-dev/spectiller/issues/22), [ATM-23](https://github.com/reydi-dev/spectiller/issues/23), [ATM-24](https://github.com/reydi-dev/spectiller/issues/24) |
@@ -215,6 +215,22 @@ Start a specific approved revision and persist progress, cancellation and interr
 - [ ] Stale approval prevents execution.
 - [ ] A restart preserves history and exposes interrupted runs.
 - [ ] Cancellation and budget exhaustion stop new work and record the reason.
+
+## ATM-26 Enforce a shared token budget across the entire task
+
+**Milestone** · 03 · Controlled and recoverable execution
+
+**Depends on** · [ATM-8](https://github.com/reydi-dev/spectiller/issues/8), [ATM-9](https://github.com/reydi-dev/spectiller/issues/9)
+
+Let the task owner set a total token allowance shared by analysis and all execution attempts.
+
+**Acceptance checks**
+
+- [ ] Show the allowance, reported usage, outstanding reservations and remaining tokens before each paid operation.
+- [ ] Count reviews, criteria, plans, translations and all execution attempts, including retries, failures and cancellations.
+- [ ] Reserve capacity atomically across concurrent requests. Limit each run to the smaller of its configured budget and the remaining task allowance.
+- [ ] Warn when the remaining allowance falls below the estimate. Block new work when exhausted until an authorized increase is recorded.
+- [ ] Reconcile delayed or missing usage without double counting. Explain that a provider report can exceed the remaining allowance.
 
 ## ATM-16 Run jobs outside the web request lifecycle
 
