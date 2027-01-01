@@ -3,7 +3,9 @@
 import { useState } from "react"
 import { useLanguage } from "./language"
 
-export default function TaskTranslation({ projectId, taskId }: { projectId: number; taskId: number }) {
+export default function TaskTranslation({ projectId, taskId, onUsage }: {
+  projectId: number; taskId: number; onUsage: () => void
+}) {
   const { fa, t } = useLanguage()
   const [lines, setLines] = useState<string[]>([])
   const [pending, setPending] = useState(false)
@@ -20,6 +22,7 @@ export default function TaskTranslation({ projectId, taskId }: { projectId: numb
     } catch {
       setError(true)
     } finally {
+      onUsage()
       setPending(false)
     }
   }

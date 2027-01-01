@@ -107,6 +107,22 @@ function initializeSchema(db: DatabaseSync) {
       plan_id INTEGER NOT NULL REFERENCES task_plans(id),
       spec_id INTEGER NOT NULL REFERENCES task_specs(id)
     );
+    CREATE TABLE IF NOT EXISTS run_estimates (
+      run_id TEXT PRIMARY KEY REFERENCES runs(id),
+      estimate TEXT NOT NULL,
+      input_tokens INTEGER,
+      output_tokens INTEGER
+    );
+    CREATE TABLE IF NOT EXISTS analysis_usage (
+      id INTEGER PRIMARY KEY,
+      task_id INTEGER NOT NULL REFERENCES tasks(id),
+      stage TEXT NOT NULL CHECK(stage IN ('criteria','plan','translation')),
+      model TEXT,
+      input_tokens INTEGER,
+      output_tokens INTEGER,
+      total_tokens INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS usage_task ON analysis_usage(task_id, id);
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY,
       username TEXT NOT NULL UNIQUE,

@@ -3,6 +3,7 @@ import { runCodex } from "@/lib/codex"
 import { db, type Task } from "@/lib/db"
 import { lastReview } from "@/lib/review"
 import { getSpec } from "@/lib/spec"
+import { trackAnalysis } from "@/lib/usage"
 
 export async function POST(request: Request, context: { params: Promise<{ id: string; taskId: string }> }) {
   const denied = await authorize(request, Number((await context.params).id))
@@ -31,7 +32,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
         signal: AbortSignal.timeout(60_000),
         outputSchema: { type: "object", required: ["lines"], additionalProperties: false,
           properties: { lines: { type: "array", items: { type: "string" } } } },
-        onUsage() {},
+        onUsage: trackAnalysis(task.id, "translation"),
       },
     )
     const translated = JSON.parse(result.text).lines

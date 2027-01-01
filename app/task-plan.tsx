@@ -8,7 +8,8 @@ type State = ReturnType<typeof planFor>
 type Step = NonNullable<State["plan"]>["steps"][number]
 const fields = { change: "Planned change", verification: "Verification", risk: "Risk" } as const
 
-export default function TaskPlan({ projectId, taskId, readOnly, onApproval }: {
+export default function TaskPlan({ projectId, taskId, readOnly, onApproval, onUsage }: {
+  onUsage: () => void
   projectId: number; taskId: number; readOnly: boolean; onApproval: (id: number | null) => void
 }) {
   const { t, fa } = useLanguage()
@@ -43,6 +44,7 @@ export default function TaskPlan({ projectId, taskId, readOnly, onApproval }: {
     } catch {
       setError("Could not load the plan. Try again.")
     } finally {
+      if (action === "propose") onUsage()
       setPending(false)
     }
   }

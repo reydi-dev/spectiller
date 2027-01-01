@@ -7,6 +7,7 @@ import TaskAnalysis from "./task-analysis"
 import TaskReview from "./task-review"
 import TaskRun from "./task-run"
 import TaskPlan from "./task-plan"
+import TaskUsage from "./task-usage"
 import TaskTranslation from "./task-translation"
 import { TaskScope } from "./project-rules"
 import type { lastReview } from "@/lib/review"
@@ -30,10 +31,18 @@ export default function TaskCard({ task, projectId, target, archived, initialSta
   const [status, setStatus] = useState(initialStatus)
   const [planId, setPlanId] = useState<number | null>(null)
   const [planKey, setPlanKey] = useState(0)
+  const [budget, setBudget] = useState("12000")
+  const [estimateKey, setEstimateKey] = useState<string | null>(null)
+  const [usageVersion, setUsageVersion] = useState(0)
+
+  function refreshUsage() {
+    setUsageVersion(version => version + 1)
+  }
 
   function invalidatePlan() {
     setPlanId(null)
     setPlanKey(key => key + 1)
+    refreshUsage()
   }
 
   async function open() {
@@ -72,14 +81,17 @@ export default function TaskCard({ task, projectId, target, archived, initialSta
         {!details && !error && <p role="status">{t("Loading…")}</p>}
         {/* Keep visited forms mounted so closing the dialog preserves unsaved edits. */}
         {details && <div className="task-actions">
-          {!readOnly && <TaskTranslation projectId={projectId} taskId={task.id} />}
+          {!readOnly && <TaskTranslation projectId={projectId} taskId={task.id} onUsage={refreshUsage} />}
           <TaskAnalysis projectId={projectId} taskId={task.id} readOnly={readOnly} />
           <TaskReview projectId={projectId} taskId={task.id} previous={details.review} spec={details.spec}
             readOnly={readOnly} onChange={invalidatePlan} />
           <TaskScope projectId={projectId} taskId={task.id} />
-          <TaskPlan key={planKey} projectId={projectId} taskId={task.id} readOnly={readOnly} onApproval={setPlanId} />
+          <TaskPlan key={planKey} projectId={projectId} taskId={task.id} readOnly={readOnly}
+            onApproval={setPlanId} onUsage={refreshUsage} />
+          <TaskUsage projectId={projectId} taskId={task.id} planId={target ? planId : null}
+            status={status} budget={budget} setBudget={setBudget} onEstimate={setEstimateKey} version={usageVersion} />
           {target && <TaskRun projectId={projectId} taskId={task.id} target={target} onStatus={setStatus}
-            readOnly={readOnly} planId={planId} />}
+            readOnly={readOnly} planId={planId} budget={Number(budget)} estimateKey={estimateKey} />}
           {archived && <small>{t("Previous demo · Archived")}</small>}
         </div>}
       </div>

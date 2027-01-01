@@ -10,7 +10,7 @@ type Tool = {
   run: (args: unknown) => Promise<string>
 }
 
-type Usage = { inputTokens: number; outputTokens: number; totalTokens: number }
+export type Usage = { inputTokens: number; outputTokens: number; totalTokens: number }
 
 export async function runCodex(prompt: string, tools: Tool[], options?: {
   signal: AbortSignal

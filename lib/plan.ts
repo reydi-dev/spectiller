@@ -5,6 +5,7 @@ import { db, transaction, type Project, type Task } from "./db"
 import { matchingRules, permission, PolicyError, taskPolicy } from "./policy"
 import { getSpec } from "./spec"
 import type { User } from "./access"
+import { trackAnalysis } from "./usage"
 
 type Step = { path: string; change: string; verification: string; risk: string }
 type Row = {
@@ -80,7 +81,7 @@ async function propose(project: Project, task: Task, state: State, fa: boolean) 
           properties: Object.fromEntries(fields.map(key => [key, { type: "string" }])),
         } } },
       },
-      onUsage() {},
+      onUsage: trackAnalysis(task.id, "plan"),
     },
   )
   return JSON.parse(result.text).steps

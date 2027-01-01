@@ -4,7 +4,7 @@ import { db, type Project, type Task } from "./db"
 import { demoCommit, demoRepository } from "./daybreak"
 
 type Kind = "code" | "test" | "docs"
-type FileIndex = { path: string; kind: Kind; terms: string[]; imports: string[] }
+type FileIndex = { path: string; kind: Kind; terms: string[]; imports: string[]; bytes?: number }
 type Snapshot = {
   repository: string; branch: string; revision: string; indexed_at: string; files: string
 }
@@ -44,7 +44,7 @@ export async function refreshIndex(project: Project) {
       if (text.includes("\0") || secretValue.test(text) || /@generated|do not edit/i.test(text)) continue
       const imports = [...text.matchAll(/(?:from\s*|import\s*|require\()["'](\.\.?\/[^"']+)["']/g)]
         .map(m => posix.join(posix.dirname(path), m[1]))
-      files.push({ path, kind, terms: words(text), imports })
+      files.push({ path, kind, terms: words(text), imports, bytes: Number(size) })
     }
     if (!files.length) throw new Error("No eligible files were found.")
     // Replace the previous index only after every eligible blob has been read successfully.

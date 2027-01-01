@@ -5,6 +5,7 @@ import { permission, verifyPermission, PolicyError } from "./policy"
 import { runCodex } from "./codex"
 import { requiredChecks, verifyRun } from "./checks"
 import { approvedPlan, verifyRunPlan } from "./plan"
+import { acceptEstimate } from "./usage"
 import { db, transaction, type Project, type Task } from "./db"
 
 import { demoCommit, demoFile } from "./daybreak"
@@ -19,26 +20,30 @@ export function cancelRun(id: string) {
   active.get(id)?.abort()
 }
 
-export function startRun(project: Project, task: Task, planId: unknown) {
+export function startRun(project: Project, task: Task, planId: unknown, key: unknown, budget: unknown) {
   const id = randomUUID()
   const started = transaction(() => {
-    const { spec, plan } = approvedPlan(project, task, planId)
+    const approved = approvedPlan(project, task, planId)
+    const { spec, plan } = approved
+    const estimate = acceptEstimate(project, task, approved, key, budget)
     const scope = permission(project.id, task, demoFile, demoCommit)
     const inserted = db.prepare("INSERT OR IGNORE INTO runs (id, task_id, status) VALUES (?, ?, 'queued')")
       .run(id, task.id)
     if (!inserted.changes) return false
+    db.prepare("INSERT INTO run_estimates (run_id, estimate) VALUES (?, ?)").run(id, JSON.stringify(estimate))
     db.prepare("INSERT INTO run_permissions VALUES (?, ?, ?)").run(id, scope.version, scope.changeId)
     db.prepare("INSERT INTO run_plans VALUES (?, ?, ?)").run(id, plan.id, spec.id)
-    return true
+    return estimate
   })
   if (!started) return
   const controller = new AbortController()
   active.set(id, controller)
-  void executeRun(id, project, task, controller.signal)
+  void executeRun(id, project, task, controller.signal, started)
   return id
 }
 
-async function executeRun(id: string, project: Project, task: Task, cancel: AbortSignal) {
+async function executeRun(id: string, project: Project, task: Task, cancel: AbortSignal,
+  estimate: ReturnType<typeof acceptEstimate>) {
   const deadline = AbortSignal.timeout(240_000)
   const signal = AbortSignal.any([cancel, deadline])
   let failure = "Could not prepare the demo workspace."
@@ -95,9 +100,17 @@ async function executeRun(id: string, project: Project, task: Task, cancel: Abor
       JSON.stringify({ spec, steps: plan.steps }),
       tools,
       { signal, onUsage(model, usage) {
-        db.prepare("UPDATE runs SET model = ?, total_tokens = ? WHERE id = ?")
-          .run(model, usage.totalTokens, id)
-        if (usage.totalTokens >= 12_000) {
+        transaction(() => {
+          db.prepare("UPDATE runs SET model = ?, total_tokens = ? WHERE id = ?")
+            .run(model, usage.totalTokens, id)
+          db.prepare("UPDATE run_estimates SET input_tokens = ?, output_tokens = ? WHERE run_id = ?")
+            .run(usage.inputTokens, usage.outputTokens, id)
+        })
+        if (model !== estimate.model) {
+          failure = "Model changed. Refresh usage before starting."
+          throw new Error(failure)
+        }
+        if (usage.totalTokens >= estimate.budget) {
           failure = "Token budget reached."
           throw new Error(failure)
         }

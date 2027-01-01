@@ -5,7 +5,9 @@ import { useLanguage } from "./language"
 import { useEffect, useState } from "react"
 import type { Run } from "@/lib/db"
 
-export default function TaskRun({ projectId, taskId, target, onStatus, readOnly, planId }: {
+export default function TaskRun({ projectId, taskId, target, onStatus, readOnly, planId, budget, estimateKey }: {
+  budget: number
+  estimateKey: string | null
   planId: number | null
   readOnly: boolean
   projectId: number; taskId: number; target: string; onStatus: (status: Run["status"]) => void
@@ -17,6 +19,7 @@ export default function TaskRun({ projectId, taskId, target, onStatus, readOnly,
   const [publishing, setPublishing] = useState(false)
   const [error, setError] = useState("")
   const active = run?.status === "queued" || run?.status === "running"
+  const ready = planId && estimateKey && Number.isInteger(budget) && budget >= 1 && budget <= 12000
 
   useEffect(() => {
     const controller = new AbortController()
@@ -50,6 +53,7 @@ export default function TaskRun({ projectId, taskId, target, onStatus, readOnly,
     try {
       const response = await fetch(active ? `${endpoint}?run=${run.id}` : `${endpoint}?plan=${planId}`, {
         method: active ? "DELETE" : "POST",
+        body: active ? undefined : JSON.stringify({ key: estimateKey, budget }),
       })
       if (!response.ok) {
         setError((await response.json()).error)
@@ -82,7 +86,7 @@ export default function TaskRun({ projectId, taskId, target, onStatus, readOnly,
   return <>
     <small><bdi dir="ltr">Daybreak · {target}</bdi></small>
     {!readOnly && !active && !planId && <small>{t("Open the implementation plan and confirm approval before starting.")}</small>}
-    {!readOnly && <button disabled={pending || publishing || (!active && !planId)} onClick={submit}>
+    {!readOnly && <button disabled={pending || publishing || (!active && !ready)} onClick={submit}>
       {active ? t("Cancel") : t("Start")}
     </button>}
     {error && <p role="alert">{t(error)}</p>}

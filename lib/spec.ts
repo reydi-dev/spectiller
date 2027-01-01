@@ -2,6 +2,7 @@ import { getIndex } from "./analysis"
 import { runCodex } from "./codex"
 import { db, type Task } from "./db"
 import { lastReview } from "./review"
+import { trackAnalysis } from "./usage"
 
 type Review = NonNullable<ReturnType<typeof lastReview>>
 type Row = {
@@ -52,7 +53,7 @@ async function propose(task: Task, review: Review, answers: string[], fa: boolea
       signal: AbortSignal.timeout(60_000),
       outputSchema: { type: "object", required: ["criteria"], additionalProperties: false,
         properties: { criteria: { type: "array", items: { type: "string" } } } },
-      onUsage() {},
+      onUsage: trackAnalysis(task.id, "criteria"),
     },
   )
   return strings(JSON.parse(result.text).criteria, 12)

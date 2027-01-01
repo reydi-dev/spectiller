@@ -57,15 +57,16 @@ export async function POST(request: Request, context: Context) {
   if (!target) return new Response(null, { status: 404 })
   if (!isWeatherTask(target.task)) return Response.json({ error: "Archived demo task." }, { status: 409 })
   const planId = Number(new URL(request.url).searchParams.get("plan"))
-  const id = tryStart(target.project, target.task, planId)
+  const input = await request.json().catch(() => null)
+  const id = tryStart(target.project, target.task, planId, input?.key, input?.budget)
   if (id instanceof Response) return id
   if (!id) return Response.json({ error: "This task already has an active run." }, { status: 409 })
   return Response.json({ id, status: "queued", checks: [] }, { status: 202 })
 }
 
-function tryStart(project: Project, task: Task, planId: number) {
+function tryStart(project: Project, task: Task, planId: number, key: unknown, budget: unknown) {
   try {
-    return startRun(project, task, planId)
+    return startRun(project, task, planId, key, budget)
   } catch (error) {
     if (!(error instanceof PolicyError)) throw error
     return Response.json({ error: error.message }, { status: 409 })

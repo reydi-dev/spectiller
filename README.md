@@ -88,11 +88,21 @@ For a protected file, obtain access under **Project rules and task scope**, then
 
 The server checks the selected plan and current permissions at start, before editing, after verification and before publishing. Each new run records both version IDs. The proposed verification describes how to check the criterion. The runner executes the fixed Daybreak checks, never arbitrary commands from the plan.
 
+## Task usage and estimates
+
+Open the approved implementation plan to see the estimate before starting Daybreak. The range uses the serialized specification and plan, indexed file size, a fixed prompt allowance and one or two edit/check exchanges. Larger responses and more iterations increase usage. This heuristic uses 4 KiB for older indexes without file sizes. Refresh the index for a measured size. The server rejects stale estimates when the task, plan, model or rates change.
+
+Set a whole-token budget from 1 to 12,000 per execution. The default is 12,000. The runner stops when a provider update reaches or exceeds the budget. A single update can exceed the limit. The limit applies to the run, including its AI calls, and excludes earlier analysis.
+
+**Reported usage** adds review, criteria generation, planning and translation to all execution attempts, including failed and cancelled runs with reported usage. Each run retains its estimate, budget and actual token counts. Older runs may have only a total. Earlier untracked calls cannot be recovered. The project connection test is separate.
+
+The ChatGPT sign-in flow returns token usage without a per-request dollar charge. To see optional dollar estimates, set `SPECTILLER_RATE_MODEL` to the exact model and supply `SPECTILLER_INPUT_USD_PER_MILLION` and `SPECTILLER_OUTPUT_USD_PER_MILLION` in the local server environment. Restart the server after changing rates. These figures are rate-based estimates. Each run uses its saved rates for comparison. Task totals use current rates when all entries have matching models and complete input/output counts.
+
 ## Run the first task
 
 Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to `https://github.com/reydi-dev/spectiller-demo`. Create the task, index the repository, review the task and approve the criteria and plan before selecting **Start**. Each run creates a fresh checkout at the pinned demo commit. Codex receives the approved specification and plan and can read and edit only app/weather.tsx and inspect the Git diff.
 
-Use **Cancel** to stop a run. The server allows one active run per task, a four-minute deadline, a 60-second Codex timeout and five tool calls. It stops when reported usage reaches 12,000 tokens. Usage arrives after model responses, so the final count can exceed the threshold. Keep the local server running during the task.
+Use **Cancel** to stop a run. The server allows one active run per task, a four-minute deadline, a 60-second Codex timeout and five tool calls. Keep the local server running during the task.
 
 See [Preventing duplicate task runs](docs/run-safety.md) for the demo, database checks and planned retry protection.
 
