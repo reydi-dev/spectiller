@@ -99,6 +99,9 @@ export async function publishDraft(task: Task, projectId: number, id: string): P
   const pulls = await github(`${root}/pulls?state=all&head=reydi-dev:${branch}`)
   let pull = pulls.find((item: { head: { ref: string } }) => item.head.ref === branch)
   if (!pull) {
+    if (db.prepare("SELECT 1 FROM publication_attempts WHERE run_id = ?").get(id)) {
+      throw new PublishError("Publication outcome unknown. Check GitHub before retrying.")
+    }
     const base = await github(`${root}/branches/${run.branch}`)
     if (repository.default_branch !== run.branch || base.commit.sha !== run.base_commit) {
       throw new PublishError("The default branch has moved. Verify a fresh run before publishing.")
@@ -127,6 +130,9 @@ export async function publishDraft(task: Task, projectId: number, id: string): P
       ? "Use the current temperature formatter for each forecast value so switching units converts and rounds all three days."
       : `Update \`${demoFile}\` for the verified Daybreak task.`
     verify()
+    // Reserve the only PR creation attempt before the network call. A lost response is reconciled by branch.
+    const claimed = db.prepare("INSERT OR IGNORE INTO publication_attempts (run_id) VALUES (?)").run(id)
+    if (!claimed.changes) throw new PublishError("Publication outcome unknown. Check GitHub before retrying.")
     pull = await github(`${root}/pulls`, {
       title: task.title, head: branch, base: run.branch, draft: true,
       body: [

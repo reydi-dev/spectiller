@@ -17,12 +17,16 @@ The [start endpoint](../app/api/projects/[id]/tasks/[taskId]/runs/route.ts) chec
 
 The runner records the latest stage, usage and check results. **Cancel** persists the request before signalling the active process. A budget stop records the last reported usage and the reason. The task card shows the latest run. **Reported usage** retains earlier attempts and reasons. The run endpoint also accepts `?run=<id>` to retrieve a specific attempt within its task.
 
-On Node.js startup, [recovery](../lib/run-progress.ts) checks the local process that owned each unfinished run. A stopped process leaves an interrupted run with its last stage, or a cancelled run if cancellation was requested. This releases the active slot and preserves history. The user must choose whether to start again. Older runs without stage information show an unknown stage.
+The [worker](../scripts/worker.ts) polls SQLite and claims the oldest queued job in a transaction. The claim records a worker ID, local process ID, attempt number and reserved workspace. Daybreak runs one job at a time because its checks share port 3139. The web server can restart independently.
 
-This recovery assumes a single local host. [ATM-16](https://github.com/reydi-dev/spectiller/issues/16) covers durable workers and reconciliation after losing contact with a provider. A browser request key alone cannot guarantee a single provider charge.
+On startup and between jobs, [recovery](../lib/run-progress.ts) checks whether an unfinished job's local process is alive. Queued work survives a restart. Checkout can be retried once before the AI stage. At or after **Editing code**, an interrupted job requires a deliberate new start. A pending cancellation takes precedence. Recovery removes the incomplete job's reserved workspace and preserves successful checkouts for publication.
+
+The worker records stage transitions, check outcomes and cumulative usage without storing subprocess output in new logs. Provider usage can be unknown if the worker stops before the next report. Recovery assumes a single local host.
+
+Publication remains an explicit action. SpecTiller records the PR creation attempt before sending it. A retry checks GitHub for the existing run branch and PR. If a previous attempt is recorded but the PR is missing, the outcome remains uncertain and creation is blocked pending review.
 
 ## Verification
 
 The local Daybreak test dropped a successful start response in Chrome, reloaded the page and retried the same request. The original run ID was returned and the run count stayed unchanged. Concurrent replays returned the same ID. Changing the budget with the same key was rejected. A separate start was cancelled and its reason remained available in history.
 
-Stopping the test server during code editing and starting it again exposed the interrupted attempt at **Editing code**. A deliberate new run received a different ID. Changing the project policy blocked a new start using the previous approval.
+In a local test with two workers, one claimed the job and completed all three checks after the browser closed and the web server restarted. Stopping a worker during editing left an interrupted attempt and removed its workspace. A simulated lost GitHub response resulted in one PR creation request and recovery of the existing PR.

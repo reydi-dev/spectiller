@@ -62,6 +62,26 @@ function initializeSchema(db: DatabaseSync) {
         CASE WHEN p.interrupted = 1 THEN 'interrupted' ELSE r.status END AS status,
         p.stage, p.cancellation_requested, p.updated_at
       FROM runs r LEFT JOIN run_progress p ON p.run_id = r.id;
+    CREATE TABLE IF NOT EXISTS run_jobs (
+      run_id TEXT PRIMARY KEY REFERENCES runs(id),
+      owner TEXT,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      workspace_id TEXT,
+      cleanup_pending INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE TABLE IF NOT EXISTS run_events (
+      id INTEGER PRIMARY KEY,
+      run_id TEXT NOT NULL REFERENCES runs(id),
+      stage TEXT NOT NULL,
+      event TEXT NOT NULL,
+      total_tokens INTEGER NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS run_events_run ON run_events(run_id, id);
+    CREATE TABLE IF NOT EXISTS publication_attempts (
+      run_id TEXT PRIMARY KEY REFERENCES runs(id),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
     CREATE TABLE IF NOT EXISTS run_checks (
       run_id TEXT NOT NULL REFERENCES runs(id),
       name TEXT NOT NULL,
@@ -202,6 +222,7 @@ function initializeSchema(db: DatabaseSync) {
 const local = globalThis as typeof globalThis & { taskDatabase?: DatabaseSync }
 mkdirSync("data", { recursive: true })
 export const db = local.taskDatabase ??= new DatabaseSync("data/tasks.sqlite")
+db.exec("PRAGMA busy_timeout = 5000")
 // New tables must also be initialized when development reloads reuse the connection.
 initializeSchema(db)
 
@@ -237,4 +258,5 @@ export type Run = {
   base_commit: string | null
   pr_url: string | null
   checks: { name: string; status: string; exit_code: number | null; log: string }[]
+  events: { stage: string; event: string; total_tokens: number; created_at: string }[]
 }

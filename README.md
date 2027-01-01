@@ -20,6 +20,8 @@ npm run dev
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Stop the server with Ctrl+C and restart it with `npm run dev`.
 
+To execute tasks, open a second terminal in the same repository and run `npm run worker`. This compiles the worker with TypeScript and starts a separate Node.js process. Both processes share `data/tasks.sqlite`. A task can be queued while the worker is offline. Restart the worker after changing its code.
+
 The app creates `data/tasks.sqlite` on first use. Keep the data directory to retain projects and tasks. Git ignores the database and local environment files. The app binds to loopback and uses the local operator's Codex and GitHub credentials. Use only with trusted participants.
 
 ## First sign-in and project access
@@ -102,11 +104,11 @@ The ChatGPT sign-in flow returns token usage without a per-request dollar charge
 
 Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to `https://github.com/reydi-dev/spectiller-demo`. Create the task, index the repository, review the task and approve the criteria and plan before selecting **Start**. Each run creates a fresh checkout at the pinned demo commit. Codex receives the approved specification and plan and can read and edit only app/weather.tsx and inspect the Git diff.
 
-Use **Cancel** to stop a run. The server allows one active run per task, a four-minute deadline, a 60-second Codex timeout and five tool calls. Keep the local server running during the task.
+Use **Cancel** to stop a run. The worker allows one active run per task, a four-minute deadline, a 60-second Codex timeout and five tool calls. Closing the browser or restarting the web server leaves the worker running. See **Run history** for stage transitions and token usage.
 
 See [Preventing duplicate task runs](docs/run-safety.md) for request replay, progress, cancellation and restart recovery. Use **Retry start request** after a lost response. An interrupted run requires a deliberate new start.
 
-Open **View changes** to inspect the patch. SpecTiller runs `git diff --check`, installs the locked dependencies with lifecycle scripts disabled, runs TypeScript and starts a temporary Daybreak server on port 3139 for the Chrome forecast check. Keep that port free and install Google Chrome. Each required check has a 45-second limit. The report retains exit codes and the last 4,000 characters of output per check. Completion requires all checks to pass and the verified diff to match the original patch.
+Open **View changes** to inspect the patch. SpecTiller runs `git diff --check`, installs the locked dependencies with lifecycle scripts disabled, runs TypeScript and starts a temporary Daybreak server on port 3139 for the Chrome forecast check. Keep that port free and install Google Chrome. Each required check has a 45-second limit. New reports retain exit codes and fixed result messages. Completion requires all checks to pass and the verified diff to match the original patch.
 
 ### Publish a draft pull request
 

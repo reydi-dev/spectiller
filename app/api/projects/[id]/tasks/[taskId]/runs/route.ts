@@ -40,7 +40,10 @@ function getRun(taskId: number, id: string | null) {
   const checks = db.prepare(`
     SELECT name, status, exit_code, log FROM run_checks WHERE run_id = ? ORDER BY rowid
   `).all(run.id)
-  return { ...run, checks }
+  const events = db.prepare(`
+    SELECT stage, event, total_tokens, created_at FROM run_events WHERE run_id = ? ORDER BY id
+  `).all(run.id)
+  return { ...run, checks, events }
 }
 
 export async function PATCH(request: Request, context: Context) {

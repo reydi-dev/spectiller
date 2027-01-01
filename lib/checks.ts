@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process"
 import { once } from "node:events"
 import { db } from "./db"
-import { recordStage } from "./run-progress"
+import { recordStage, recordEvent } from "./run-progress"
 
 export const requiredChecks = ["Dependencies", "TypeScript", "Forecast"] as const
 type Name = typeof requiredChecks[number]
@@ -28,7 +28,7 @@ function command(cwd: string, executable: string, args: string[], signal: AbortS
   signal.addEventListener("abort", stop, { once: true })
   const done = once(child, "close").then(([exitCode]): Result => ({
     status: exitCode === 0 ? "passed" : "failed", exitCode,
-    log: signal.aborted ? "Command stopped or timed out." : log.trim(),
+    log: signal.aborted ? "Command stopped or timed out." : exitCode === 0 ? "Check passed." : "Check failed.",
   })).catch((): Result => ({
     status: "failed", exitCode: null, log: "Could not start the command.",
   })).finally(() => signal.removeEventListener("abort", stop))
@@ -43,7 +43,7 @@ async function forecast(cwd: string, signal: AbortSignal): Promise<Result> {
     // Wait for this preview to bind its port before launching Chrome.
     while (!server.log().includes("Ready in")) {
       const stopped = await Promise.race([server.done, new Promise(resolve => setTimeout(resolve, 100))])
-      if (stopped) return { status: "failed", exitCode: null, log: server.log() || "Preview failed to start." }
+      if (stopped) return { status: "failed", exitCode: null, log: "Preview failed to start." }
     }
     return await command(cwd, "npm", ["run", "check:forecast"], signal).done
   } finally {
@@ -63,6 +63,7 @@ export async function verifyRun(id: string, cwd: string, signal: AbortSignal) {
     const result = await run(AbortSignal.any([signal, timeout]))
     if (timeout.aborted) result.log = "Timed out after 45 seconds."
     record.run(result.status, result.exitCode, result.log, id, name)
+    recordEvent(id, result.status)
     signal.throwIfAborted()
     return result.status === "passed"
   }

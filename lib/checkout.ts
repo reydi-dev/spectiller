@@ -36,9 +36,8 @@ function validateRepository(project: Project) {
   }
 }
 
-export async function prepareCheckout(project: Project, commit?: string, signal?: AbortSignal) {
+export async function prepareCheckout(project: Project, commit?: string, signal?: AbortSignal, id: string = randomUUID()) {
   validateRepository(project)
-  const id = randomUUID()
   const directory = workspacePath(id)
   await mkdir(resolve("data/workspaces"), { recursive: true, mode: 0o700 })
   // Claim the directory before cleanup can run so a failed attempt owns everything it removes.

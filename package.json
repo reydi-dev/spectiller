@@ -6,6 +6,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "worker": "tsc -p tsconfig.worker.json && node .worker/scripts/worker.js",
     "setup-owner": "node scripts/setup-owner.mjs",
     "dev": "next dev --hostname 127.0.0.1",
     "build": "next build",

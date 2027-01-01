@@ -135,6 +135,12 @@ export default function TaskRun({ projectId, taskId, target, onStatus, readOnly,
       {run.plan_id && <small>{t("Plan")} {run.plan_id} · {t("Specification")} {run.spec_id}</small>}
       {run.base_commit && <small>{t("Base commit")} <bdi dir="ltr">{run.base_commit}</bdi></small>}
       {run.error && <p role="alert">{t(run.error)}</p>}
+      {run.events.length > 0 && <details>
+        <summary>{t("Run history")}</summary>
+        {run.events.map((entry, index) => <small key={index}>
+          <bdi dir="ltr">{entry.created_at} UTC</bdi> · {t(entry.stage)} · {t(entry.event)} · {entry.total_tokens} {t("tokens")}
+        </small>)}
+      </details>}
       {run.checks.length > 0 && <section aria-label="Required checks">
         <h3>{t("Required checks")}</h3>
         {run.checks.map(check => <details key={check.name}>
