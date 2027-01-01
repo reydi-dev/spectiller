@@ -45,6 +45,23 @@ function initializeSchema(db: DatabaseSync) {
     -- Enforce one active run per task even when two requests arrive together.
     CREATE UNIQUE INDEX IF NOT EXISTS active_task_run ON runs(task_id)
       WHERE status IN ('queued', 'running');
+    CREATE TABLE IF NOT EXISTS run_progress (
+      run_id TEXT PRIMARY KEY REFERENCES runs(id),
+      task_id INTEGER NOT NULL REFERENCES tasks(id),
+      request_key TEXT NOT NULL,
+      worker_pid INTEGER NOT NULL,
+      stage TEXT NOT NULL,
+      cancellation_requested INTEGER NOT NULL DEFAULT 0,
+      interrupted INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE (task_id, request_key)
+    );
+    -- Keep older databases' status constraint intact while exposing interruptions separately.
+    CREATE VIEW IF NOT EXISTS run_state AS
+      SELECT r.rowid AS sequence, r.id, r.task_id,
+        CASE WHEN p.interrupted = 1 THEN 'interrupted' ELSE r.status END AS status,
+        p.stage, p.cancellation_requested, p.updated_at
+      FROM runs r LEFT JOIN run_progress p ON p.run_id = r.id;
     CREATE TABLE IF NOT EXISTS run_checks (
       run_id TEXT NOT NULL REFERENCES runs(id),
       name TEXT NOT NULL,
@@ -209,7 +226,10 @@ export type Run = {
   id: string
   plan_id: number | null
   spec_id: number | null
-  status: "queued" | "running" | "completed" | "failed" | "cancelled"
+  status: "queued" | "running" | "completed" | "failed" | "cancelled" | "interrupted"
+  stage: string | null
+  cancellation_requested: number | null
+  updated_at: string | null
   model: string | null
   total_tokens: number
   diff: string | null

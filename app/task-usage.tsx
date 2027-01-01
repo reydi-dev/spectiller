@@ -84,6 +84,8 @@ export default function TaskUsage({ projectId, taskId, planId, status, budget, s
         })}
         {report.attempts.map(run => <div key={run.id} className="rule">
           <small>{t("Run")} <bdi dir="ltr">{run.id}</bdi> · {t(run.status)}</small>
+          {run.stage && <small>{t("Last stage")} · {t(run.stage)}</small>}
+          {run.error && <p>{t(run.error)}</p>}
           {run.estimate && <><Range estimate={run.estimate} />
             <small>{t("Token budget per run")} · {run.estimate.budget}</small></>}
           <p>{t("Reported usage")} · {run.total ?? t("Unavailable")} {t("tokens")}<bdi dir="ltr">{price(run.usd)}</bdi></p>

@@ -1,32 +1,28 @@
 # Preventing duplicate task runs
 
-## What we can demonstrate today
+## Start and retry
 
-SpecTiller allows **one active run per task**. If two people start the same task while it is queued or running, only one request starts the AI workflow. The other receives HTTP 409. This protects the team from paying for overlapping runs of the same task.
+SpecTiller accepts one active run per task. The browser generates an `Idempotency-Key` for each deliberate start and saves the original plan ID, estimate key and budget locally until the result is confirmed. If the response is lost, **Retry start request** resends those values, even after a page reload. **Start new run** creates a fresh key.
 
-## How it works
+The [start endpoint](../app/api/projects/[id]/tasks/[taskId]/runs/route.ts) checks project access and locates the task. The [runner](../lib/runs.ts) checks for an existing request inside a SQLite transaction. A matching replay returns the original run and its current status, even after completion or a policy change. A new request must pass the current approval, permission and estimate checks. The [database](../lib/db.ts) enforces one active run per task and one run per task and request key.
 
-1. The [start endpoint](../app/api/projects/[id]/tasks/[taskId]/runs/route.ts) checks project access and locates the task.
-2. The [runner](../lib/runs.ts) attempts to insert a queued run. A [unique SQLite index](../lib/db.ts) enforces one row per task across both active states. This makes the decision atomic even when requests arrive together.
-3. Only a successful insert starts the workflow. The endpoint returns HTTP 202 and the run ID. A conflicting request returns HTTP 409.
+| Request | Response |
+| --- | --- |
+| New valid start | 202 with a new run |
+| Same key and original inputs | 200 with the existing run |
+| Same key with different inputs, or another start while active | 409 |
+| Missing or invalid key | 400 |
+
+## Progress and interruption
+
+The runner records the latest stage, usage and check results. **Cancel** persists the request before signalling the active process. A budget stop records the last reported usage and the reason. The task card shows the latest run. **Reported usage** retains earlier attempts and reasons. The run endpoint also accepts `?run=<id>` to retrieve a specific attempt within its task.
+
+On Node.js startup, [recovery](../lib/run-progress.ts) checks the local process that owned each unfinished run. A stopped process leaves an interrupted run with its last stage, or a cancelled run if cancellation was requested. This releases the active slot and preserves history. The user must choose whether to start again. Older runs without stage information show an unknown stage.
+
+This recovery assumes a single local host. [ATM-16](https://github.com/reydi-dev/spectiller/issues/16) covers durable workers and reconciliation after losing contact with a provider. A browser request key alone cannot guarantee a single provider charge.
 
 ## Verification
 
-An in-memory SQLite check using the application schema and insert statement produced these results without calling AI.
+The local Daybreak test dropped a successful start response in Chrome, reloaded the page and retried the same request. The original run ID was returned and the run count stayed unchanged. Concurrent replays returned the same ID. Changing the budget with the same key was rejected. A separate start was cancelled and its reason remained available in history.
 
-| Existing state | Rows inserted by a start request |
-| --- | ---: |
-| No previous run | 1 |
-| Queued | 0 |
-| Running | 0 |
-| Completed | 1 |
-
-For a live demo, use the [Daybreak scenario](first-frontend-task.md). Open the same task in two tabs and start it in both while the first run is active. Check that the second request returns 409 and both tabs show the same run ID after reopening the task.
-
-## Planned retry protection
-
-Once a run finishes, another start can incur a new AI charge. If the original response was lost, the browser currently has no way to distinguish a retry from an intentional rerun.
-
-For [ATM-09](https://github.com/reydi-dev/spectiller/issues/9), the proposed design is to generate a request key on each deliberate start and reuse it on network retries. The server would store the key with the run and return the original run ID and status for a repeat request, even after completion. A deliberate rerun would use a fresh key.
-
-[ATM-16](https://github.com/reydi-dev/spectiller/issues/16) covers worker recovery. A worker that loses contact with the AI provider after submission must reconcile the previous attempt before resubmitting. A browser request key alone cannot guarantee a single provider charge.
+Stopping the test server during code editing and starting it again exposed the interrupted attempt at **Editing code**. A deliberate new run received a different ID. Changing the project policy blocked a new start using the previous approval.

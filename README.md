@@ -104,7 +104,7 @@ Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to 
 
 Use **Cancel** to stop a run. The server allows one active run per task, a four-minute deadline, a 60-second Codex timeout and five tool calls. Keep the local server running during the task.
 
-See [Preventing duplicate task runs](docs/run-safety.md) for the demo, database checks and planned retry protection.
+See [Preventing duplicate task runs](docs/run-safety.md) for request replay, progress, cancellation and restart recovery. Use **Retry start request** after a lost response. An interrupted run requires a deliberate new start.
 
 Open **View changes** to inspect the patch. SpecTiller runs `git diff --check`, installs the locked dependencies with lifecycle scripts disabled, runs TypeScript and starts a temporary Daybreak server on port 3139 for the Chrome forecast check. Keep that port free and install Google Chrome. Each required check has a 45-second limit. The report retains exit codes and the last 4,000 characters of output per check. Completion requires all checks to pass and the verified diff to match the original patch.
 

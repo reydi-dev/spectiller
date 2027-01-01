@@ -31,7 +31,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   if (!project) notFound()
   const tasks = db.prepare(`
     SELECT id, title, description,
-      (SELECT status FROM runs WHERE task_id = tasks.id ORDER BY rowid DESC LIMIT 1) AS status
+      (SELECT status FROM run_state WHERE task_id = tasks.id ORDER BY sequence DESC LIMIT 1) AS status
     FROM tasks WHERE project_id = ? ORDER BY id DESC
   `).all(id) as (Task & { status: Run["status"] | null })[]
   const lastCheck = db.prepare(`

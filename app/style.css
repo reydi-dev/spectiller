@@ -93,7 +93,7 @@ body:has(.task-dialog[open]) { overflow: hidden; }
 }
 .task-state { color: #53647a; background: #edf1f6; padding: 3px 9px; font-size: 13px; border-radius: 20px; }
 .task-state[data-status="completed"] { color: #155b50; background: #e2f4ee; }
-.task-state[data-status="failed"] { color: #a22625; background: #fce9e9; }
+.task-state[data-status="failed"], .task-state[data-status="interrupted"] { color: #a22625; background: #fce9e9; }
 .task-chevron { font-size: 24px; line-height: 1; color: #53647a; }
 [dir="rtl"] .task-chevron { transform: rotate(180deg); }
 .task-dialog {

@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process"
 import { once } from "node:events"
 import { db } from "./db"
+import { recordStage } from "./run-progress"
 
 export const requiredChecks = ["Dependencies", "TypeScript", "Forecast"] as const
 type Name = typeof requiredChecks[number]
@@ -57,6 +58,7 @@ export async function verifyRun(id: string, cwd: string, signal: AbortSignal) {
   `)
   async function check(name: Name, run: (signal: AbortSignal) => Promise<Result>) {
     signal.throwIfAborted()
+    recordStage(id, name)
     const timeout = AbortSignal.timeout(45_000)
     const result = await run(AbortSignal.any([signal, timeout]))
     if (timeout.aborted) result.log = "Timed out after 45 seconds."

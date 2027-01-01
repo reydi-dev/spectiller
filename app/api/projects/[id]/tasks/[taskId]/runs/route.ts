@@ -20,19 +20,27 @@ export async function GET(request: Request, context: Context) {
   if (denied) return denied
   const target = await lookup(context)
   if (!target) return new Response(null, { status: 404 })
+  const id = new URL(request.url).searchParams.get("run")
+  const run = getRun(target.task.id, id)
+  return id && !run ? new Response(null, { status: 404 }) : Response.json(run)
+}
+
+function getRun(taskId: number, id: string | null) {
   const run = db.prepare(`
-    SELECT runs.id, status, model, total_tokens, diff, error, base_commit, publications.url AS pr_url,
+    SELECT runs.id, s.status, s.stage, s.updated_at, s.cancellation_requested,
+      model, total_tokens, diff, error, base_commit, publications.url AS pr_url,
       run_plans.plan_id, run_plans.spec_id
     FROM runs LEFT JOIN checkouts ON checkouts.id = runs.checkout_id
+    JOIN run_state s ON s.id = runs.id
     LEFT JOIN run_plans ON run_plans.run_id = runs.id
     LEFT JOIN publications ON publications.run_id = runs.id
-    WHERE task_id = ? ORDER BY runs.rowid DESC LIMIT 1
-  `).get(target.task.id)
-  if (!run) return Response.json(null)
+    WHERE runs.task_id = ? AND (? IS NULL OR runs.id = ?) ORDER BY runs.rowid DESC LIMIT 1
+  `).get(taskId, id, id)
+  if (!run) return null
   const checks = db.prepare(`
     SELECT name, status, exit_code, log FROM run_checks WHERE run_id = ? ORDER BY rowid
   `).all(run.id)
-  return Response.json({ ...run, checks })
+  return { ...run, checks }
 }
 
 export async function PATCH(request: Request, context: Context) {
@@ -58,15 +66,14 @@ export async function POST(request: Request, context: Context) {
   if (!isWeatherTask(target.task)) return Response.json({ error: "Archived demo task." }, { status: 409 })
   const planId = Number(new URL(request.url).searchParams.get("plan"))
   const input = await request.json().catch(() => null)
-  const id = tryStart(target.project, target.task, planId, input?.key, input?.budget)
-  if (id instanceof Response) return id
-  if (!id) return Response.json({ error: "This task already has an active run." }, { status: 409 })
-  return Response.json({ id, status: "queued", checks: [] }, { status: 202 })
-}
-
-function tryStart(project: Project, task: Task, planId: number, key: unknown, budget: unknown) {
+  const requestKey = request.headers.get("Idempotency-Key")
+  if (!requestKey || !/^[a-zA-Z0-9_-]{16,128}$/.test(requestKey)) {
+    return Response.json({ error: "A valid request key is required." }, { status: 400 })
+  }
   try {
-    return startRun(project, task, planId, key, budget)
+    const result = startRun(target.project, target.task, planId, input?.key, input?.budget, requestKey)
+    if (!result) return Response.json({ error: "This task already has an active run." }, { status: 409 })
+    return Response.json(getRun(target.task.id, result.id), { status: result.replay ? 200 : 202 })
   } catch (error) {
     if (!(error instanceof PolicyError)) throw error
     return Response.json({ error: error.message }, { status: 409 })

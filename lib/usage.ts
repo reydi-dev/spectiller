@@ -79,11 +79,11 @@ export function usageFor(project: Project, task: Task, approved: ReturnType<type
     SELECT model, input_tokens, output_tokens, total_tokens FROM analysis_usage WHERE task_id = ?
   `).all(task.id, task.id) as Entry[]
   const runs = db.prepare(`
-    SELECT r.id, r.status, r.model, e.input_tokens AS input, e.output_tokens AS output,
+    SELECT r.id, s.status, s.stage, r.error, r.model, e.input_tokens AS input, e.output_tokens AS output,
       CASE WHEN r.model IS NULL THEN NULL ELSE r.total_tokens END AS total, e.estimate
-    FROM runs r LEFT JOIN run_estimates e ON e.run_id = r.id
+    FROM runs r JOIN run_state s ON s.id = r.id LEFT JOIN run_estimates e ON e.run_id = r.id
     WHERE r.task_id = ? ORDER BY r.rowid DESC
-  `).all(task.id) as (Entry & { id: string; status: string; estimate: string | null })[]
+  `).all(task.id) as (Entry & { id: string; status: string; stage: string | null; error: string | null; estimate: string | null })[]
   const attempts = runs.map(run => {
     const saved = run.estimate ? JSON.parse(run.estimate) as Estimate & { budget: number } : null
     const usd = saved && run.model === saved.model && run.input !== null && run.output !== null
