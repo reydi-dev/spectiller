@@ -17,7 +17,7 @@ The baseline passed TypeScript and failed the forecast check. Tehran showed 24°
 ## Final walkthrough
 
 1. Register the target repository in SpecTiller and enter the task above. Record the task ID and pinned commit.
-2. Select Start once. Capture the run ID, model, usage and changed files.
+2. Select **Refresh and analyze**, then **Review task**. Resolve questions and approve the criteria. Generate and approve the implementation plan. Select **Start** once and capture the run ID, plan and specification versions, model, usage and changed files.
 3. Confirm both checks passed. Open the linked draft PR and record its URL, branch, diff and check results. Verify the default branch was untouched.
 
 ## First verified draft

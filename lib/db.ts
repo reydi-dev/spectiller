@@ -91,6 +91,22 @@ function initializeSchema(db: DatabaseSync) {
       approved INTEGER NOT NULL CHECK(approved IN (0, 1))
     );
     CREATE INDEX IF NOT EXISTS specs_task ON task_specs(task_id, id);
+    CREATE TABLE IF NOT EXISTS task_plans (
+      id INTEGER PRIMARY KEY,
+      task_id INTEGER NOT NULL REFERENCES tasks(id),
+      spec_id INTEGER NOT NULL REFERENCES task_specs(id),
+      policy_version INTEGER NOT NULL,
+      author_id INTEGER NOT NULL REFERENCES users(id),
+      steps TEXT NOT NULL,
+      approved INTEGER NOT NULL CHECK(approved IN (0,1)),
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS plans_task ON task_plans(task_id, id);
+    CREATE TABLE IF NOT EXISTS run_plans (
+      run_id TEXT PRIMARY KEY REFERENCES runs(id),
+      plan_id INTEGER NOT NULL REFERENCES task_plans(id),
+      spec_id INTEGER NOT NULL REFERENCES task_specs(id)
+    );
     CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY,
       username TEXT NOT NULL UNIQUE,
@@ -175,6 +191,8 @@ export type Checkout = { id: string; repository: string; branch: string; base_co
 export type AiCheck = { model: string; input_tokens: number; output_tokens: number; total_tokens: number }
 export type Run = {
   id: string
+  plan_id: number | null
+  spec_id: number | null
   status: "queued" | "running" | "completed" | "failed" | "cancelled"
   model: string | null
   total_tokens: number

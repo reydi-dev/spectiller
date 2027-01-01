@@ -4,7 +4,8 @@ import { verifyPermission } from "./policy"
 import { promisify } from "node:util"
 import { checkDiff, regularFile, workspacePath } from "./checkout"
 import { requiredChecks } from "./checks"
-import { db, type Task } from "./db"
+import { db, type Task, type Project } from "./db"
+import { verifyRunPlan } from "./plan"
 import { demoCommit, demoFile, demoRepository } from "./runs"
 
 const execute = promisify(execFile)
@@ -70,8 +71,12 @@ export async function publishDraft(task: Task, projectId: number, id: string): P
   if (saved) return saved
 
   const directory = workspacePath(run.checkout_id)
-  const verify = () => verifyPermission(id, projectId, task, demoFile, run.base_commit)
-  verify()
+  const project = db.prepare("SELECT * FROM projects WHERE id = ?").get(projectId) as Project
+  const verify = () => {
+    verifyPermission(id, projectId, task, demoFile, run.base_commit)
+    return verifyRunPlan(id, project, task)
+  }
+  const { spec, plan } = verify()
   const file = await regularFile(await realpath(directory), demoFile)
   const content = await readFile(file, "utf8")
     .catch(() => { throw new PublishError("The verified file is missing from this workspace.") })
@@ -129,6 +134,7 @@ export async function publishDraft(task: Task, projectId: number, id: string): P
         "## Task", task.description, "## Verification",
         ...requiredChecks.map(name => `- ${name} passed (exit 0)`),
         `- Base commit: \`${run.base_commit}\``, `- Changed file: \`${demoFile}\``,
+        `- SpecTiller plan: ${plan.id} · Specification: ${spec.id}`,
         `- Model: ${run.model} · ${run.total_tokens} tokens`, `- SpecTiller run: \`${id}\``,
       ].join("\n\n"),
     })

@@ -9,7 +9,8 @@ import type { lastReview } from "@/lib/review"
 
 type Report = ReturnType<typeof lastReview>
 
-export default function TaskReview({ projectId, taskId, previous, spec, readOnly }: {
+export default function TaskReview({ projectId, taskId, previous, spec, readOnly, onChange }: {
+  onChange: () => void
   readOnly: boolean
   projectId: number; taskId: number; previous: Report; spec: ReturnType<typeof getSpec>
 }) {
@@ -24,7 +25,10 @@ export default function TaskReview({ projectId, taskId, previous, spec, readOnly
     try {
       const response = await fetch(`/api/projects/${projectId}/tasks/${taskId}/review`, { method: "POST", headers: { "Accept-Language": fa ? "fa" : "en" } })
       const data = await response.json()
-      if (response.ok) setReport(data)
+      if (response.ok) {
+        setReport(data)
+        onChange()
+      }
       else setError(data.error)
     } catch {
       setError("Could not reach the local server. Try again.")
@@ -58,7 +62,7 @@ export default function TaskReview({ projectId, taskId, previous, spec, readOnly
           {spec.answers.map(({ answer }, i) => <p key={i}>{answer}</p>)}
           <ul>{spec.criteria.map((line, i) => <li key={i}>{line}</li>)}</ul>
         </>}
-      </section> : <TaskSpec key={report.id} projectId={projectId} taskId={taskId} review={report} initial={spec} />}
+      </section> : <TaskSpec key={report.id} projectId={projectId} taskId={taskId} review={report} initial={spec} onChange={onChange} />}
       {report.model && <small><bdi dir="ltr">{report.model}</bdi> · {report.totalTokens} {t("tokens")} · {
         report.costUsd === null ? t("Subscription cost unavailable") : `$${report.costUsd}`
       }</small>}

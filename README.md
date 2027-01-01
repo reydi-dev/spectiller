@@ -51,7 +51,7 @@ Use the header switch to choose English or Persian. The browser remembers the ch
 
 ## Find relevant files
 
-Open a task and expand **Find relevant files**. Select **Refresh and analyze** to index the default branch at a specific commit. Use **Analyze indexed files** to reuse the last successful index. A failed refresh preserves that index.
+Open a task and expand **Find relevant files**. Select **Refresh and analyze** to index the default branch at a specific commit. Daybreak uses its pinned demo commit for indexing, review and execution. Use **Analyze indexed files** to reuse the last successful index. A failed refresh preserves that index.
 
 Focused analysis ranks up to four files by matching task terms in paths and content. Deep analysis also follows nearby relative imports. The report links to the indexed revision and lists missing evidence. The index stores search terms and relationships locally. It skips common generated paths, sensitive filenames and recognizable credential patterns. These filters are heuristic.
 
@@ -80,9 +80,17 @@ The server checks the current task, source revision, policy version, path and re
 
 Rules can be configured for any project. The current runner only edits `app/weather.tsx` on the pinned Daybreak commit. A protected edit requires approved criteria for that exact commit. The runner rejects deletions, renames, symlinks and changes to other tracked files.
 
+## Approve an implementation plan
+
+After approving the criteria, open **Implementation plan** and select **Generate plan**. Codex uses the approved specification, indexed code excerpts and project rules to propose one step per criterion. Review the affected file, change, verification and risk. The file picker is limited to relevant indexed source files. Daybreak supports only `app/weather.tsx`.
+
+For a protected file, obtain access under **Project rules and task scope**, then select **Refresh plan** before editing. Refresh reloads saved content. Select **Approve plan** to save an immutable version. A new review, specification, source revision or policy requires a new plan. Editing an approved plan requires fresh approval.
+
+The server checks the selected plan and current permissions at start, before editing, after verification and before publishing. Each new run records both version IDs. The proposed verification describes how to check the criterion. The runner executes the fixed Daybreak checks, never arbitrary commands from the plan.
+
 ## Run the first task
 
-Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to `https://github.com/reydi-dev/spectiller-demo`. Create the task with the documented title and description, then select **Start**. Each run creates a fresh checkout at the pinned demo commit. The target is Daybreak, a standalone weather dashboard. Codex receives the task text and can read and edit only app/weather.tsx and inspect the Git diff.
+Use the [frontend scenario](docs/first-frontend-task.md) in a project linked to `https://github.com/reydi-dev/spectiller-demo`. Create the task, index the repository, review the task and approve the criteria and plan before selecting **Start**. Each run creates a fresh checkout at the pinned demo commit. Codex receives the approved specification and plan and can read and edit only app/weather.tsx and inspect the Git diff.
 
 Use **Cancel** to stop a run. The server allows one active run per task, a four-minute deadline, a 60-second Codex timeout and five tool calls. It stops when reported usage reaches 12,000 tokens. Usage arrives after model responses, so the final count can exceed the threshold. Keep the local server running during the task.
 

@@ -6,6 +6,7 @@ import { useLanguage } from "./language"
 import TaskAnalysis from "./task-analysis"
 import TaskReview from "./task-review"
 import TaskRun from "./task-run"
+import TaskPlan from "./task-plan"
 import TaskTranslation from "./task-translation"
 import { TaskScope } from "./project-rules"
 import type { lastReview } from "@/lib/review"
@@ -27,6 +28,13 @@ export default function TaskCard({ task, projectId, target, archived, initialSta
   const [details, setDetails] = useState<Details>()
   const [error, setError] = useState(false)
   const [status, setStatus] = useState(initialStatus)
+  const [planId, setPlanId] = useState<number | null>(null)
+  const [planKey, setPlanKey] = useState(0)
+
+  function invalidatePlan() {
+    setPlanId(null)
+    setPlanKey(key => key + 1)
+  }
 
   async function open() {
     dialog.current?.showModal()
@@ -66,9 +74,12 @@ export default function TaskCard({ task, projectId, target, archived, initialSta
         {details && <div className="task-actions">
           {!readOnly && <TaskTranslation projectId={projectId} taskId={task.id} />}
           <TaskAnalysis projectId={projectId} taskId={task.id} readOnly={readOnly} />
-          <TaskReview projectId={projectId} taskId={task.id} previous={details.review} spec={details.spec} readOnly={readOnly} />
+          <TaskReview projectId={projectId} taskId={task.id} previous={details.review} spec={details.spec}
+            readOnly={readOnly} onChange={invalidatePlan} />
           <TaskScope projectId={projectId} taskId={task.id} />
-          {target && <TaskRun projectId={projectId} taskId={task.id} target={target} onStatus={setStatus} readOnly={readOnly} />}
+          <TaskPlan key={planKey} projectId={projectId} taskId={task.id} readOnly={readOnly} onApproval={setPlanId} />
+          {target && <TaskRun projectId={projectId} taskId={task.id} target={target} onStatus={setStatus}
+            readOnly={readOnly} planId={planId} />}
           {archived && <small>{t("Previous demo · Archived")}</small>}
         </div>}
       </div>

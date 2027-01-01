@@ -1,6 +1,7 @@
 import { posix } from "node:path"
 import { readSnapshot } from "./checkout"
 import { db, type Project, type Task } from "./db"
+import { demoCommit, demoRepository } from "./daybreak"
 
 type Kind = "code" | "test" | "docs"
 type FileIndex = { path: string; kind: Kind; terms: string[]; imports: string[] }
@@ -55,7 +56,7 @@ export async function refreshIndex(project: Project) {
         indexed_at = excluded.indexed_at, files = excluded.files
     `).run(project.id, project.repository, source.branch, source.revision, indexed_at, JSON.stringify(files))
     return { changed: !!previous && previous.revision !== source.revision, revision: source.revision }
-  })
+  }, project.repository === demoRepository ? demoCommit : undefined)
 }
 
 export function getIndex(projectId: number) {

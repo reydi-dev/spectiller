@@ -8,7 +8,8 @@ import type { getSpec } from "@/lib/spec"
 
 type Spec = ReturnType<typeof getSpec>
 
-export default function TaskSpec({ projectId, taskId, review, initial }: {
+export default function TaskSpec({ projectId, taskId, review, initial, onChange }: {
+  onChange: () => void
   projectId: number; taskId: number; review: NonNullable<ReturnType<typeof lastReview>>; initial: Spec
 }) {
   const { t, fa } = useLanguage()
@@ -37,6 +38,7 @@ export default function TaskSpec({ projectId, taskId, review, initial }: {
         return
       }
       setSpec(result)
+      onChange()
       setCriteria(result.criteria.join("\n"))
     } catch {
       setError("Could not save the specification. Reload and retry.")

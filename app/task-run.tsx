@@ -5,7 +5,8 @@ import { useLanguage } from "./language"
 import { useEffect, useState } from "react"
 import type { Run } from "@/lib/db"
 
-export default function TaskRun({ projectId, taskId, target, onStatus, readOnly }: {
+export default function TaskRun({ projectId, taskId, target, onStatus, readOnly, planId }: {
+  planId: number | null
   readOnly: boolean
   projectId: number; taskId: number; target: string; onStatus: (status: Run["status"]) => void
 }) {
@@ -47,7 +48,7 @@ export default function TaskRun({ projectId, taskId, target, onStatus, readOnly 
     setPending(true)
     setError("")
     try {
-      const response = await fetch(active ? `${endpoint}?run=${run.id}` : endpoint, {
+      const response = await fetch(active ? `${endpoint}?run=${run.id}` : `${endpoint}?plan=${planId}`, {
         method: active ? "DELETE" : "POST",
       })
       if (!response.ok) {
@@ -80,11 +81,15 @@ export default function TaskRun({ projectId, taskId, target, onStatus, readOnly 
 
   return <>
     <small><bdi dir="ltr">Daybreak · {target}</bdi></small>
-    {!readOnly && <button disabled={pending || publishing} onClick={submit}>{active ? t("Cancel") : t("Start")}</button>}
+    {!readOnly && !active && !planId && <small>{t("Open the implementation plan and confirm approval before starting.")}</small>}
+    {!readOnly && <button disabled={pending || publishing || (!active && !planId)} onClick={submit}>
+      {active ? t("Cancel") : t("Start")}
+    </button>}
     {error && <p role="alert">{t(error)}</p>}
     {run && <>
       <p role="status">{t(run.status)} · <bdi dir="ltr">{run.model ?? "Codex"}</bdi> · {run.total_tokens ?? 0} {t("tokens")}</p>
       <small>{t("Run")} <bdi dir="ltr">{run.id}</bdi></small>
+      {run.plan_id && <small>{t("Plan")} {run.plan_id} · {t("Specification")} {run.spec_id}</small>}
       {run.base_commit && <small>{t("Base commit")} <bdi dir="ltr">{run.base_commit}</bdi></small>}
       {run.error && <p role="alert">{t(run.error)}</p>}
       {run.checks.length > 0 && <section aria-label="Required checks">
